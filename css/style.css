@@ -101,13 +101,13 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .hero {
   position: relative; overflow: hidden;
   background: var(--sun); color: var(--ink);
-  padding: 20px 16px 24px;
+  padding: 20px 16px 84px;
 }
 .hero h1 {
   font-weight: 700; font-size: 34px; line-height: 1.05; text-wrap: balance;
   max-width: 18ch;
 }
-.hero-copy { display: none; margin: 12px 0 0; font-size: 1.0625rem; }
+.hero-copy { margin: 12px 0 0; font-size: 1.0625rem; }
 .stats { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 0; padding: 0; }
 .sticker {
   background: var(--paper); color: var(--ink);
@@ -119,7 +119,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .stats .sticker:nth-child(3) { transform: rotate(-1deg); }
 .ball {
   position: absolute; right: 16px; bottom: 8px; width: 48px; height: 48px;
-  color: var(--paper); animation: bounce 1.2s ease-in-out infinite;
+  color: var(--coral); animation: bounce 1.2s ease-in-out infinite;
 }
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
@@ -192,7 +192,6 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 
 @media (min-width: 600px) {
   .rule-grid { grid-template-columns: repeat(2, 1fr); }
-  .hero-copy { display: block; }
 }
 
 @media (min-width: 960px) {
