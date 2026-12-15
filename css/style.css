@@ -81,6 +81,9 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .brand-name { font: 700 1.5rem/1 var(--font-display); }
 .header-actions { display: flex; gap: 6px; align-items: center; }
 .header-actions .btn { padding: 0 14px; }
+.near-icon { width: 22px; height: 22px; flex: none; }
+.near-label { display: none; }
+#near-me { padding: 0; width: 44px; }
 
 #site-nav { display: none; }
 .site-header.menu-open #site-nav,
@@ -191,6 +194,8 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .site-footer a { display: inline-block; min-height: 44px; line-height: 44px; }
 
 @media (min-width: 600px) {
+  #near-me { width: auto; padding: 0 14px; gap: 8px; }
+  .near-label { display: inline; }
   .rule-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
