@@ -1,19 +1,47 @@
-# Guide for agents
+# Leashline: guide for agents
 
-<One paragraph: what this project is.> Factory rules are in `factory/project.md`.
+Leashline is a static, single-page map of every place in Winnipeg to walk a dog: plain HTML,
+CSS and vanilla ES-module JavaScript, no build step, no backend. `plan.md` is the full spec
+(design, data schema, features, build phases, definition of done). Factory rules (what to
+reject, what needs a person, hot spots) are in `factory/project.md`.
 
 ## Set up a fresh checkout
 
-<Commands. A git worktree has none of the gitignored files; say how to create them.>
+Nothing to install. You need `node` 18+ and `python3` for the checks. If a `package.json`
+appears later, run `npm ci` first.
 
 ## Run it
 
-<Command and port. Bind only to 127.0.0.1.>
+```bash
+npx serve . -l tcp://127.0.0.1:5173
+```
+
+Open http://127.0.0.1:5173. Bind only to 127.0.0.1. Stop the server when you finish.
+The map and park boundaries load from the internet (OpenFreeMap, Overpass); the page must
+still work without them.
+
+## Test
+
+- Unit tests use Node's built-in runner: put them next to the code or in `tests/` as
+  `*.test.mjs`, importing the real modules (for example `js/geo.js`), and run
+  `node --test`. No test framework to install.
+- Test logic that can be wrong: open/closed times (America/Winnipeg), distance and walk time,
+  filters and search, OSM polygon stitching and snapping limits, `parks.json` loading.
 
 ## Validate
 
-`bash factory/checks.sh` is the gate. Run it before you finish.
+`bash factory/checks.sh` is the gate. Run it before you finish. It checks that JSON parses,
+`data/parks.json` matches the schema, JavaScript parses, unit tests pass, CDN URLs are pinned
+to exact versions, attribution and the disclaimer are on the page, and no secrets are
+committed.
+
+## Conventions
+
+- Files and folders follow `plan.md` §3. One module per concern under `js/`.
+- Colours come from the CSS custom properties in `plan.md` §4.2.
+- Wrap every `localStorage` access in try/catch (`js/store.js`).
+- Never put outside data (Overpass, OSM names, the URL hash) into `innerHTML`.
 
 ## Branches
 
-Work on a branch per change and open a PR into the base branch. Never push to the base branch directly.
+Work on a branch per change and open a PR into `main`. Never push to `main` directly.
