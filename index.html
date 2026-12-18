@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Leashline: Winnipeg off-leash dog parks & dog walks map</title>
+  <meta name="description" content="A map of every place to walk a dog in Winnipeg: 15 off-leash areas, 9 seasonal rinks and 19 on-leash parks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#explore">Skip to map</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="14" cy="28" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="9"/><ellipse cx="42" cy="15" rx="7" ry="9"/><ellipse cx="54" cy="28" rx="7" ry="9"/><path d="M32 30c-9 0-18 10-18 19 0 6 5 9 10 8 3-1 5-2 8-2s5 1 8 2c5 1 10-2 10-8 0-9-9-19-18-19z"/></g></svg>
+      <span class="brand-name">Leashline</span>
+    </a>
+    <nav id="site-nav" aria-label="Main">
+      <a href="#explore">Map</a>
+      <a href="#rules">Rules</a>
+      <a href="#rinks">Rinks</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" id="near-me" aria-label="Near me"><svg class="near-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="near-label">Near me</span></button>
+      <button type="button" class="btn btn-menu" id="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Every place to walk your dog in Winnipeg</h1>
+        <p class="hero-copy">Off-leash areas, seasonal rinks and on-leash parks, all on one map.</p>
+        <ul class="stats">
+          <li class="sticker">15 off-leash areas</li>
+          <li class="sticker">9 seasonal rinks</li>
+          <li class="sticker">19 on-leash parks</li>
+        </ul>
+      </div>
+      <svg class="ball" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="28" fill="currentColor"/><path d="M8 20c14 4 22 14 22 28M56 44C42 40 34 30 34 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+    </section>
+
+    <section id="explore" tabindex="-1" aria-label="Map and places">
+      <aside id="places-panel" aria-label="Places">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <p id="place-count">43 places</p>
+        <label for="search" class="visually-hidden">Search parks, streets, areas</label>
+        <input type="search" id="search" placeholder="Search parks, streets, areas">
+        <ul id="place-list"></ul>
+      </aside>
+      <div id="map" aria-label="Map"></div>
+    </section>
+
+    <svg class="paw-divider" viewBox="0 0 320 32" aria-hidden="true" focusable="false"><defs><symbol id="p1" viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="14" cy="28" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="9"/><ellipse cx="42" cy="15" rx="7" ry="9"/><ellipse cx="54" cy="28" rx="7" ry="9"/><path d="M32 30c-9 0-18 10-18 19 0 6 5 9 10 8 3-1 5-2 8-2s5 1 8 2c5 1 10-2 10-8 0-9-9-19-18-19z"/></g></symbol></defs><use href="#p1" x="6" y="0" width="28" height="28"/><use href="#p1" x="58" y="4" width="28" height="28"/><use href="#p1" x="110" y="0" width="28" height="28"/><use href="#p1" x="162" y="4" width="28" height="28"/><use href="#p1" x="214" y="0" width="28" height="28"/><use href="#p1" x="266" y="4" width="28" height="28"/><use href="#p1" x="318" y="0" width="28" height="28"/></svg>
+
+    <section id="rules" class="content" tabindex="-1">
+      <h2>Off-leash rules</h2>
+      <ul class="rule-grid">
+          <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l16 6v10c0 10-7 17-16 20C15 39 8 32 8 22V12z"/><path d="M17 24l5 5 9-10"/></svg><p>Off-leash only in designated areas. Elsewhere, leash on or you can be fined.</p></li>
+          <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24s7-12 21-12 21 12 21 12-7 12-21 12S3 24 3 24z"/><circle cx="24" cy="24" r="5"/></svg><p>Stay present and keep your dog in view; it must respond to voice control.</p></li>
+          <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 40V22a6 6 0 0112 0v6"/><path d="M26 28a6 6 0 0112 0v8a6 6 0 01-6 6h-4"/></svg><p>Leash in hand at all times, even off-leash.</p></li>
+          <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M12 36L36 12"/></svg><p>No aggressive dogs, and no females in heat.</p></li>
+          <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20h28l-3 22H13z"/><path d="M8 20h32M19 20v-6h10v6"/></svg><p>Pick up all poop, and fill any holes your dog digs.</p></li>
+          <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/></svg><p>Hours are 7 am–11 pm unless posted. Areas are unlit and unfenced unless noted.</p></li>
+      </ul>
+      <p>Read the <a href="https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm">City of Winnipeg off-leash areas page</a>. Questions? Call 311.</p>
+      <p>Dogs may be off-leash only on the owner's property, on private property with permission, or in a City off-leash area. Elsewhere, Animal Services can issue a fine.</p>
+    </section>
+
+    <svg class="paw-divider" viewBox="0 0 320 32" aria-hidden="true" focusable="false"><defs><symbol id="p2" viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="14" cy="28" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="9"/><ellipse cx="42" cy="15" rx="7" ry="9"/><ellipse cx="54" cy="28" rx="7" ry="9"/><path d="M32 30c-9 0-18 10-18 19 0 6 5 9 10 8 3-1 5-2 8-2s5 1 8 2c5 1 10-2 10-8 0-9-9-19-18-19z"/></g></symbol></defs><use href="#p2" x="6" y="0" width="28" height="28"/><use href="#p2" x="58" y="4" width="28" height="28"/><use href="#p2" x="110" y="0" width="28" height="28"/><use href="#p2" x="162" y="4" width="28" height="28"/><use href="#p2" x="214" y="0" width="28" height="28"/><use href="#p2" x="266" y="4" width="28" height="28"/><use href="#p2" x="318" y="0" width="28" height="28"/></svg>
+
+    <section id="rinks" class="content" tabindex="-1">
+      <h2>Seasonal rinks</h2>
+      <p>Run by the community centre inside the outdoor hockey rink when there is no ice. Open April through November. Call the centre for hours, closures and private bookings.</p>
+      <table class="rink-table">
+        <caption>Seasonal off-leash rinks</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Address</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Name">Bronx Park CC</td><td data-label="Address">720 Henderson Hwy</td></tr>
+          <tr><td data-label="Name">Civic Park / Valley Gardens CC</td><td data-label="Address">218 Antrim Rd</td></tr>
+          <tr><td data-label="Name">Fort Garry CC: Gary Hobson Site (north rink)</td><td data-label="Address">880 Oakenwald Ave</td></tr>
+          <tr><td data-label="Name">Fort Garry CC: Victoria Site (south rink)</td><td data-label="Address">80 Derek St</td></tr>
+          <tr><td data-label="Name">Norberry Glen-Lee CC</td><td data-label="Address">26 Molgat Ave</td></tr>
+          <tr><td data-label="Name">Norwood CC</td><td data-label="Address">87 Walmer St</td></tr>
+          <tr><td data-label="Name">South Winnipeg CC: Ryerson Site</td><td data-label="Address">577 Dalhousie Dr</td></tr>
+          <tr><td data-label="Name">South Winnipeg CC: Waverley Heights Site</td><td data-label="Address">1885 Chancellor Dr</td></tr>
+          <tr><td data-label="Name">Winakwa CC</td><td data-label="Address">980 Winakwa Rd</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <svg class="paw-divider" viewBox="0 0 320 32" aria-hidden="true" focusable="false"><defs><symbol id="p3" viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="14" cy="28" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="9"/><ellipse cx="42" cy="15" rx="7" ry="9"/><ellipse cx="54" cy="28" rx="7" ry="9"/><path d="M32 30c-9 0-18 10-18 19 0 6 5 9 10 8 3-1 5-2 8-2s5 1 8 2c5 1 10-2 10-8 0-9-9-19-18-19z"/></g></symbol></defs><use href="#p3" x="6" y="0" width="28" height="28"/><use href="#p3" x="58" y="4" width="28" height="28"/><use href="#p3" x="110" y="0" width="28" height="28"/><use href="#p3" x="162" y="4" width="28" height="28"/><use href="#p3" x="214" y="0" width="28" height="28"/><use href="#p3" x="266" y="4" width="28" height="28"/><use href="#p3" x="318" y="0" width="28" height="28"/></svg>
+
+    <section id="about" class="content" tabindex="-1">
+      <h2>About the data</h2>
+      <ul class="sources">
+        <li><a href="https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm">City of Winnipeg off-leash areas page</a></li>
+        <li>2018 Off-Leash Dog Areas Master Plan, for sizes</li>
+        <li>OpenStreetMap contributors, for streets and boundaries</li>
+        <li>OpenFreeMap, for map tiles</li>
+      </ul>
+      <p><a href="https://github.com/JK-Kai/doggy-walk/issues">Spot something wrong?</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a></p>
+    <p>Not an official City of Winnipeg site.</p>
+  </footer>
+</body>
+</html>
