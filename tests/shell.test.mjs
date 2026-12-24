@@ -93,3 +93,25 @@ test('no font-size below 13px', () => {
     assert.ok(px >= 13, `font-size ${n}${unit}`);
   }
 });
+
+test('content links have a 44px tap area without breaking the sentence', () => {
+  const rule = css.match(/\.content a\s*{([^}]*)}/);
+  assert.ok(rule, 'a `.content a` rule exists');
+  const body = rule[1];
+  assert.doesNotMatch(body, /display:\s*(inline-block|block|flex)\b/);
+  const pad = (side) => {
+    const block = body.match(/padding-block:\s*([\d.]+)px(?:\s+([\d.]+)px)?/);
+    if (block) return side === 'top' ? Number(block[1]) : Number(block[2] ?? block[1]);
+    const m = body.match(new RegExp(`padding-${side}:\\s*([\\d.]+)px`));
+    return m ? Number(m[1]) : 0;
+  };
+  assert.ok(pad('top') >= 13, `padding-top ${pad('top')}px`);
+  assert.ok(pad('bottom') >= 13, `padding-bottom ${pad('bottom')}px`);
+  // Without position: relative the next line paints over the bottom padding and the tap area shrinks to about 37px.
+  assert.match(body, /position:\s*relative/);
+  // The focus ring hugs the text: a focus rule shrinks the padding back to 2px.
+  const focus = css.match(/\.content a:focus-visible\s*{([^}]*)}/);
+  assert.ok(focus, 'a `.content a:focus-visible` rule exists');
+  const fpad = focus[1].match(/padding-block:\s*([\d.]+)px/);
+  assert.ok(fpad && Number(fpad[1]) <= 2, 'focus padding is 2px or less');
+});

@@ -212,6 +212,11 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .paw-divider { display: block; width: 320px; max-width: 80%; height: auto; margin: 24px auto; color: var(--line); }
 .content { max-width: 1100px; margin: 0 auto; padding: 16px; }
 .content h2 { font-weight: 600; font-size: 28px; line-height: 1.1; margin-bottom: 16px; }
+/* Inline links: vertical padding widens the tap area without moving the text or breaking the sentence.
+   position: relative paints the padded box above the text of the next line, so it can be tapped. */
+.content a { position: relative; padding-block: 13px; }
+/* The focus ring hugs the text, so it does not run through the lines above and below. */
+.content a:focus-visible { padding-block: 2px; }
 .rule-grid { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: 1fr; gap: 16px; }
 .rule-card {
   display: flex; gap: 12px; align-items: flex-start;
