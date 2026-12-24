@@ -181,7 +181,7 @@ export async function createMap({ container, places, onSelect, onTypeToggle, onF
 
   const fitCity = (animate = true) => map.fitBounds(city, {
     // On phones the legend and the sheet cover the bottom of the map.
-    padding: { top: 40, left: 40, right: 60, bottom: narrow.matches ? 130 : 40 },
+    padding: { top: 40, left: 40, right: 80, bottom: narrow.matches ? 160 : 40 },
     duration: animate && !reducedMotion.matches ? FLY_MS : 0,
   });
   fitCity(false);

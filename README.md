@@ -6,9 +6,9 @@ JavaScript with no build step and no backend. [`plan.md`](plan.md) is the full s
 
 ## Status
 
-Phase 1, the page shell, is built: the header, the rules, the rinks table and the about section.
-The map and the place list come in later phases of `plan.md`, so the map area and the list are
-empty for now. The page shows the static "43 places" count; it does not list the places yet.
+Phases 1 to 3 of `plan.md` are built: the page shell, the list of 43 places with search, filters
+and details, and the street map with a pin for each place. Still to come: "Near me" and distances
+(phase 4), park boundaries (phase 5), and deep links and Share (phase 6).
 
 ## Run it locally
 
@@ -18,7 +18,8 @@ You need `node` 18 or newer. Nothing else to install.
 npx serve . -l tcp://127.0.0.1:5173
 ```
 
-Open http://127.0.0.1:5173. The page loads its fonts from Google Fonts and still works without them.
+Open http://127.0.0.1:5173. The page loads its fonts from Google Fonts, the map
+library from unpkg and the map from OpenFreeMap. The list still works without them.
 
 ## Run the checks
 

@@ -20,6 +20,22 @@ test('recolouring tints land, water, parks and major roads, and leaves labels an
   assert.equal(colour('highway-name-major', 'symbol'), null);
 });
 
+test('recolouring matches the layer names the live liberty style uses', () => {
+  const colour = (id, type) => layerColour({ id, type })?.[1] ?? null;
+  assert.equal(colour('landcover_grass', 'fill'), '#CFF2C9');
+  assert.equal(colour('building-3d', 'fill-extrusion'), '#F6E7C8');
+  for (const id of ['waterway_tunnel', 'waterway_other']) assert.equal(colour(id, 'line'), '#8FD6FF', id);
+  for (const part of ['road', 'bridge', 'tunnel']) {
+    for (const road of ['motorway', 'motorway_link', 'trunk_primary', 'secondary_tertiary']) {
+      assert.equal(colour(`${part}_${road}`, 'line'), '#FFE08A', `${part}_${road}`);
+      assert.equal(colour(`${part}_${road}_casing`, 'line'), null, `${part}_${road}_casing`);
+    }
+  }
+  for (const id of ['waterway_line_label', 'water_name_point_label', 'highway-name-minor', 'highway-name-path']) {
+    assert.equal(colour(id, 'symbol'), null, id);
+  }
+});
+
 test('recolouring survives a style with no layers and a layer that refuses the change', () => {
   assert.doesNotThrow(() => recolour({ getStyle: () => undefined }));
   const painted = [];
