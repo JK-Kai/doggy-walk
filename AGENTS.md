@@ -25,13 +25,13 @@ still work without them.
 - Unit tests use Node's built-in runner: put them next to the code or in `tests/` as
   `*.test.mjs`, importing the real modules (for example `js/geo.js`), and run
   `node --test`. No test framework to install.
-- Test logic that can be wrong: open/closed times (America/Winnipeg), distance and walk time,
-  filters and search, OSM polygon stitching and snapping limits, `parks.json` loading.
+- Test logic that can be wrong: open/closed times (in the city's time zone), distance and walk time,
+  filters and search, OSM polygon stitching and snapping limits, city selection and data loading.
 
 ## Validate
 
 `bash factory/checks.sh` is the gate. Run it before you finish. It checks that JSON parses,
-`data/parks.json` matches the schema, JavaScript parses, unit tests pass, CDN URLs are pinned
+each city's `data/<id>.json` matches the schema, JavaScript parses, unit tests pass, CDN URLs are pinned
 to exact versions, attribution and the disclaimer are on the page, and no secrets are
 committed.
 

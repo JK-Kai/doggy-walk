@@ -3,7 +3,6 @@
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const STYLE_TIMEOUT_MS = 8000;
-const WINNIPEG = [-97.1384, 49.8951];
 const PARK_ZOOM = 15;
 const FLY_MS = 600;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -156,11 +155,11 @@ class FitCityControl {
 }
 
 /**
- * Draws the map in `container`. Resolves to its controls, or rejects if it can't start.
+ * Draws the map in `container`, starting at `center` ([lon, lat]). Resolves to its controls, or rejects if it can't start.
  * onSelect(id) and onTypeToggle(type) report what the person did; nothing changes on the
  * map until app.js calls back in. onFallback() runs when the plain OSM map takes over.
  */
-export async function createMap({ container, places, onSelect, onTypeToggle, onFallback }) {
+export async function createMap({ container, center, places, onSelect, onTypeToggle, onFallback }) {
   await maplibreReady;
   const { maplibregl } = globalThis;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -170,7 +169,7 @@ export async function createMap({ container, places, onSelect, onTypeToggle, onF
   const map = new maplibregl.Map({
     container,
     style: STYLE_URL,
-    center: WINNIPEG,
+    center,
     zoom: 10,
     cooperativeGestures: narrow.matches,
     attributionControl: { compact: true },

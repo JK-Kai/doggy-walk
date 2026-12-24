@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DEFAULT_FILTERS, toggleType, typesShown } from '../js/list.js';
 import { FALLBACK_STYLE, boundsOf, layerColour, pinTilt, recolour } from '../js/map.js';
 
-const { places } = JSON.parse(readFileSync(new URL('../data/parks.json', import.meta.url), 'utf8'));
+const { places } = JSON.parse(readFileSync(new URL('../data/winnipeg.json', import.meta.url), 'utf8'));
 
 test('recolouring tints land, water, parks and major roads, and leaves labels and casings alone', () => {
   const colour = (id, type) => layerColour({ id, type })?.[1] ?? null;

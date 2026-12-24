@@ -6,15 +6,16 @@ import { DEFAULT_FILTERS, countLabel, directionsUrl, filterPlaces, normalizeFilt
 import { load, save } from '../js/store.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const { places } = JSON.parse(read('../data/parks.json'));
+const { places } = JSON.parse(read('../data/winnipeg.json'));
+const [winnipeg] = JSON.parse(read('../data/cities.json'));
 const byId = (id) => places.find((p) => p.id === id);
 
 const july = new Date('2026-07-01T18:00:00Z'); // 1 pm in Winnipeg
 const show = (patch, now = july, saved = new Set()) =>
-  filterPlaces(places, { ...DEFAULT_FILTERS, ...patch }, saved, now);
+  filterPlaces(places, { ...DEFAULT_FILTERS, ...patch }, saved, winnipeg, now);
 const ids = (list) => list.map((p) => p.id);
 
-test('parks.json has every place in plan.md 5.2, at its coordinates', () => {
+test('winnipeg.json has every place in plan.md 5.2, at its coordinates', () => {
   const seed = read('../plan.md').split('### 5.2')[1].split('### 5.3')[0];
   const rows = [...seed.matchAll(/^\| ([a-z-]+) \| ([^|]+) \| ([^|]+) \| (49\.\d+), (-9\d\.\d+) \|/gm)];
   assert.equal(rows.length, 45);
@@ -25,7 +26,7 @@ test('parks.json has every place in plan.md 5.2, at its coordinates', () => {
   }
 });
 
-test('parks.json has the sizes, fencing, lighting and notes from plan.md 5.2', () => {
+test('winnipeg.json has the sizes, fencing, lighting and notes from plan.md 5.2', () => {
   const plan = read('../plan.md');
   const seed = plan.split('### 5.2')[1].split('### 5.3')[0];
   const rows = [...seed.matchAll(/^\| [a-z-]+ \|.*\|$/gm)]
@@ -50,7 +51,7 @@ test('parks.json has the sizes, fencing, lighting and notes from plan.md 5.2', (
 });
 
 test('off-leash areas are open 7 am to 11 pm Winnipeg time, summer and winter', () => {
-  const at = (iso) => openStatus({ type: 'off' }, new Date(iso));
+  const at = (iso) => openStatus({ type: 'off' }, winnipeg, new Date(iso));
   assert.deepEqual(at('2026-07-01T11:59:00Z'), { open: false, label: 'Opens 7 am' });
   assert.deepEqual(at('2026-07-01T12:00:00Z'), { open: true, label: 'Open till 11 pm' });
   assert.equal(at('2026-07-02T03:59:00Z').open, true);
@@ -61,7 +62,7 @@ test('off-leash areas are open 7 am to 11 pm Winnipeg time, summer and winter', 
 });
 
 test('rinks are in season April to November by the Winnipeg calendar', () => {
-  const at = (iso) => openStatus({ type: 'rink' }, new Date(iso));
+  const at = (iso) => openStatus({ type: 'rink' }, winnipeg, new Date(iso));
   assert.deepEqual(at('2026-04-01T04:59:00Z'), { open: false, label: 'Closed until April' });
   assert.deepEqual(at('2026-04-01T05:00:00Z'), { open: true, label: 'In season' });
   assert.equal(at('2025-12-01T05:59:00Z').open, true);
@@ -69,7 +70,7 @@ test('rinks are in season April to November by the Winnipeg calendar', () => {
 });
 
 test('on-leash parks have no open status', () => {
-  assert.equal(openStatus({ type: 'on' }, july), null);
+  assert.equal(openStatus({ type: 'on' }, winnipeg, july), null);
 });
 
 test('type tabs: off-leash includes rinks, and the rinks chip removes them', () => {
