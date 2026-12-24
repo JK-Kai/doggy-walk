@@ -184,7 +184,7 @@ Keep street names readable. Recolouring must never hide labels.
 ```
 
 Rules for `parks.json`:
-- `lat`/`lon` come from the City of Winnipeg open data (Park Asset Inventory and Parks and Open Space), except Charleswood and Harte Trail, which come from OpenStreetMap. Places with `"approx": true` were placed by hand and are not confirmed. The owner should check each one against the live map once, then mark it with `"verified": true`.
+- `lat`/`lon` come from the City of Winnipeg open data (Park Asset Inventory, Parks and Open Space, and Addresses for Transcona and The Forks), except Charleswood and Harte Trail, which come from OpenStreetMap. Places with `"approx": true` were placed by hand and are not confirmed. The owner should check each one against the live map once, then mark it with `"verified": true`.
 - Keep `notes` factual. Only include things the City says, or things that are plainly true of the park.
 
 ### 5.2 Seed data (use exactly this, then refine)
@@ -205,7 +205,7 @@ Rules for `parks.json`:
 | mazenod | Mazenod Park | 130 Mazenod Rd | 49.881, -97.04746 | 6 | no | Surrounds the retention pond, bounded by Mazenod Rd, Camiel Sys St and Beghin St. |
 | devonshire | Devonshire Village Dog Park (Sir Wilfrid Laurier Park) | 70 Cal Gardner Dr | 49.89897, -97.04943 | | no | |
 | sturgeon-silver | Sturgeon Rd & Silver Ave Dog Park | NE corner Sturgeon Rd & Murray Park Rd | 49.89612, -97.27605 | 4.03 | no | Use the northeast area. |
-| transcona | Transcona Dog Park | 300 Transcona Blvd | 49.8865, -96.9935 | | no | Separate small-dog and large-dog areas (`small_dog_area: true`). **Verify coordinates.** |
+| transcona | Transcona Dog Park | 300 Transcona Blvd | 49.90077, -97.03484 | | no | Separate small-dog and large-dog areas (`small_dog_area: true`). |
 | westview | Westview Park | 1 Midland St (Midland & Saskatchewan Ave) | 49.90388, -97.19237 | 4 | no | The entire park is off-leash. Multi-use; hill with city views. |
 | whyte-ridge | Whyte Ridge Dog Park | 145 Cloverwood Rd (Whyte Ridge CC) | 49.81532, -97.21485 | | yes | Opened July 2025, replacing the old seasonal rink run. |
 | woodsworth | Woodsworth Park | 1850 Hekla Ave | 49.93059, -97.20331 | | no | Turn west on Hekla off Keewatin St; the area is north of the parking lot. |
@@ -232,13 +232,14 @@ Rink note (shown on every rink): *"Run by the community centre inside the outdoo
 |---|---|---|---|---|
 | assiniboine-park | Assiniboine Park | 55 Pavilion Cres | 49.87094, -97.23461 | Paved paths, duck pond, river trail. Leash required. Only service animals in the Zoo, Pavilion and conservatory. |
 | assiniboine-forest | Assiniboine Forest | Chalfont Rd at Grant Ave | 49.85111, -97.24188 | Forest trail to Eve Werier Pond and the deer-viewing platform. Deer and foxes are common. |
-| the-forks | The Forks & Riverwalk | 1 Forks Market Rd | 49.8878, -97.1305 | Riverside paths linking to the Assiniboine Riverwalk and the Bonnycastle dog park. |
+| the-forks | The Forks & Riverwalk | 1 Forks Market Rd | 49.88706, -97.13129 | Riverside paths linking to the Assiniboine Riverwalk and the Bonnycastle dog park. |
 | kildonan-park | Kildonan Park | 2015 Main St | 49.94352, -97.10298 | Shady riverside loops along the Red. |
 | st-vital-park | St. Vital Park | 190 River Rd | 49.82883, -97.14134 | Duck pond, riverbank trails, flat loop. |
 | bois-des-esprits | Bois-des-Esprits | Shorehill Dr at Royalwood Dr | 49.8283, -97.0809 | Forest trails along the Seine, with carved tree sculptures. |
-| seine-greenway | Seine River Greenway | Marion St access | 49.8650, -97.1035 | Long trail ribbon along the Seine. |
+| seine-greenway | Seine River Greenway | Marion St access | 49.88244, -97.10503 | Long trail ribbon along the Seine. |
 | omands-creek | Omand's Creek Park | off Raleigh / Wolseley Ave W | 49.87981, -97.19274 | Creek path with the "Fish Bridge"; connects north to Westview. |
-| sturgeon-creek | Sturgeon Creek & Bruce Park | Bruce Park, St. James | 49.87646, -97.22566 | Shaded creek trail, footbridges. |
+| sturgeon-creek | Sturgeon Creek Park | 62 Lonsdale Dr | 49.8801, -97.27734 | Shaded creek trail, footbridges. |
+| bruce-park | Bruce Park | 1966 Portage Ave | 49.87646, -97.22566 | |
 | harte-trail | Harte Trail | Shaftesbury Blvd access | 49.84561, -97.23259 | Packed-gravel rail trail west through Charleswood. |
 | crescent-drive | Crescent Drive Park | 781 Crescent Dr | 49.835, -97.13586 | Quiet riverbank paths. |
 | churchill-drive | Churchill Drive Park | Churchill Dr at Hay St | 49.85958, -97.11955 | Riverside path around the Riverview bend. |

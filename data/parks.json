@@ -163,9 +163,8 @@
       "id": "transcona",
       "name": "Transcona Dog Park",
       "type": "off",
-      "lat": 49.8865,
-      "lon": -96.9935,
-      "approx": true,
+      "lat": 49.90077,
+      "lon": -97.03484,
       "address": "300 Transcona Blvd",
       "fenced": false,
       "lit": false,
@@ -321,9 +320,8 @@
       "id": "the-forks",
       "name": "The Forks & Riverwalk",
       "type": "on",
-      "lat": 49.8878,
-      "lon": -97.1305,
-      "approx": true,
+      "lat": 49.88706,
+      "lon": -97.13129,
       "address": "1 Forks Market Rd",
       "notes": "Riverside paths linking to the Assiniboine Riverwalk and the Bonnycastle dog park."
     },
@@ -358,9 +356,8 @@
       "id": "seine-greenway",
       "name": "Seine River Greenway",
       "type": "on",
-      "lat": 49.865,
-      "lon": -97.1035,
-      "approx": true,
+      "lat": 49.88244,
+      "lon": -97.10503,
       "address": "Marion St access",
       "notes": "Long trail ribbon along the Seine."
     },
@@ -375,13 +372,22 @@
     },
     {
       "id": "sturgeon-creek",
-      "name": "Sturgeon Creek & Bruce Park",
+      "name": "Sturgeon Creek Park",
+      "type": "on",
+      "lat": 49.8801,
+      "lon": -97.27734,
+      "address": "62 Lonsdale Dr",
+      "area": "St. James",
+      "notes": "Shaded creek trail, footbridges."
+    },
+    {
+      "id": "bruce-park",
+      "name": "Bruce Park",
       "type": "on",
       "lat": 49.87646,
       "lon": -97.22566,
-      "address": "Bruce Park, St. James",
-      "area": "St. James",
-      "notes": "Shaded creek trail, footbridges."
+      "address": "1966 Portage Ave",
+      "area": "St. James"
     },
     {
       "id": "harte-trail",
