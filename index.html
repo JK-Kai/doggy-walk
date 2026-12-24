@@ -49,10 +49,26 @@
     <section id="explore" tabindex="-1" aria-label="Map and places">
       <aside id="places-panel" aria-label="Places">
         <div class="sheet-handle" aria-hidden="true"></div>
-        <p id="place-count">43 places</p>
-        <label for="search" class="visually-hidden">Search parks, streets, areas</label>
-        <input type="search" id="search" placeholder="Search parks, streets, areas">
-        <ul id="place-list"></ul>
+        <div id="browse">
+          <div role="status"><p id="place-count">43 places</p></div>
+          <label for="search" class="visually-hidden">Search parks, streets, areas</label>
+          <input type="search" id="search" placeholder="Search parks, streets, areas">
+          <div class="tabs" role="group" aria-label="Leash type">
+            <button type="button" data-tab="all" aria-pressed="true">All</button>
+            <button type="button" data-tab="off" aria-pressed="false">Off-leash</button>
+            <button type="button" data-tab="on" aria-pressed="false">On-leash</button>
+          </div>
+          <div class="chips" role="group" aria-label="Filters">
+            <button type="button" data-filter="rinks" aria-pressed="true">Seasonal rinks</button>
+            <button type="button" data-filter="fenced" aria-pressed="false">Fenced only</button>
+            <button type="button" data-filter="big" aria-pressed="false">Big runs (4+ ha)</button>
+            <button type="button" data-filter="smallDog" aria-pressed="false">Small-dog area</button>
+            <button type="button" data-filter="openNow" aria-pressed="false">Open now</button>
+            <button type="button" data-filter="saved" aria-pressed="false">★ Saved</button>
+          </div>
+          <ul id="place-list"></ul>
+        </div>
+        <div id="place-detail" aria-live="polite" hidden></div>
       </aside>
       <div id="map" aria-label="Map"></div>
     </section>
