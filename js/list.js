@@ -1,0 +1,190 @@
+// Places panel: filters, search, cards and the detail view. Knows nothing about the map.
+import { openStatus } from './geo.js';
+
+export const DEFAULT_FILTERS = {
+  tab: 'all', rinks: true, fenced: false, big: false, smallDog: false, openNow: false,
+  saved: false, search: '',
+};
+
+const TYPE_ORDER = ['off', 'rink', 'on'];
+const TYPES = {
+  off: { letter: 'O', label: 'Off-leash area', rule: 'Off-leash 7 am–11 pm' },
+  rink: { letter: 'R', label: 'Seasonal rink', rule: 'Off-leash April–November' },
+  on: { letter: 'L', label: 'On-leash park', rule: 'Leash required' },
+};
+
+// Saved filters may be old or damaged: keep only values of the expected kind.
+export function normalizeFilters(raw) {
+  const filters = { ...DEFAULT_FILTERS };
+  for (const key of Object.keys(filters)) {
+    if (typeof raw?.[key] === typeof filters[key]) filters[key] = raw[key];
+  }
+  if (!['all', 'off', 'on'].includes(filters.tab)) filters.tab = 'all';
+  return filters;
+}
+
+// Ignores case, accents and punctuation, so "kings" and a phone's curly "King’s" both match.
+const fold = (text) => text.normalize('NFD').replace(/[\p{M}'’.]/gu, '').toLowerCase();
+
+export function filterPlaces(places, filters, savedIds, now = new Date()) {
+  const words = fold(filters.search).split(/\s+/).filter(Boolean);
+  return places.filter((p) => {
+    if (filters.tab === 'off' && p.type === 'on') return false;
+    if (filters.tab === 'on' && p.type !== 'on') return false;
+    if (!filters.rinks && p.type === 'rink') return false;
+    if (filters.fenced && p.fenced !== true) return false;
+    if (filters.big && !(p.hectares >= 4)) return false;
+    if (filters.smallDog && !p.small_dog_area) return false;
+    if (filters.openNow && !openStatus(p, now)?.open) return false;
+    if (filters.saved && !savedIds.has(p.id)) return false;
+    const text = fold([p.name, p.address, p.area].filter(Boolean).join(' '));
+    return words.every((w) => text.includes(w));
+  }).sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type)
+    || a.name.localeCompare(b.name, 'en'));
+}
+
+export function countLabel(visible) {
+  const off = visible.filter((p) => p.type !== 'on').length;
+  return `${visible.length} ${visible.length === 1 ? 'place' : 'places'}${off ? ` · ${off} off-leash` : ''}`;
+}
+
+export function directionsUrl(place) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}&travelmode=walking`;
+}
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+function chips(place, isSaved) {
+  const status = openStatus(place);
+  const chip = (text, extra = '') => el('span', { className: `tag ${extra}` }, text);
+  return el('span', { className: 'tags' },
+    status && chip(status.label, status.open ? 'tag-good' : 'tag-warn'),
+    place.fenced === true && chip('Fenced'),
+    place.fenced === 'puppy' && chip('Puppy pen'),
+    place.lit && chip('Lit'),
+    place.hectares && chip(`${place.hectares} ha`),
+    place.small_dog_area && chip('Small-dog area'),
+    isSaved && chip('★ Saved'));
+}
+
+const badge = (place) => el('span', { className: `badge badge-${place.type}`, 'aria-hidden': 'true' },
+  TYPES[place.type].letter);
+
+function sizeText(place) {
+  if (place.hectares) return `${place.hectares} ha`;
+  if (place.fenced === true) return 'Fenced';
+  return place.fenced === false ? 'Open, no fence' : 'Not listed';
+}
+
+export function createList({ onFilters, onSelect, onToggleSave }) {
+  const $ = (id) => document.getElementById(id);
+  const browse = $('browse');
+  const detail = $('place-detail');
+  const list = $('place-list');
+  const search = $('search');
+  const tabs = document.querySelectorAll('[data-tab]');
+  const toggles = document.querySelectorAll('[data-filter]');
+
+  search.addEventListener('input', () => onFilters({ search: search.value }));
+  tabs.forEach((b) => b.addEventListener('click', () => onFilters({ tab: b.dataset.tab })));
+  toggles.forEach((b) => b.addEventListener('click', () => {
+    onFilters({ [b.dataset.filter]: b.getAttribute('aria-pressed') !== 'true' });
+  }));
+  list.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-key]');
+    if (card) onSelect(card.dataset.key);
+  });
+  detail.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') onSelect(null);
+  });
+
+  const focusCard = (id) => list.querySelector(`[data-key="${CSS.escape(id)}"]`)?.focus();
+
+  function renderList(visible, filters, savedIds) {
+    const focusedId = list.contains(document.activeElement) && document.activeElement.dataset.key;
+    if (search.value !== filters.search) search.value = filters.search;
+    tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === filters.tab)));
+    toggles.forEach((b) => b.setAttribute('aria-pressed', String(filters[b.dataset.filter])));
+    $('place-count').textContent = countLabel(visible);
+    list.replaceChildren(...visible.map((p) => el('li', {},
+      el('button', { type: 'button', className: 'card', 'data-key': p.id },
+        badge(p),
+        el('span', { className: 'card-text' },
+          el('span', { className: 'card-name' }, p.name),
+          el('span', { className: 'card-meta' }, `${TYPES[p.type].label} · ${p.area ?? p.address}`),
+          chips(p, savedIds.has(p.id)))))));
+    if (!visible.length) {
+      const clear = el('button', { type: 'button', className: 'btn btn-primary' }, 'Clear filters');
+      clear.addEventListener('click', () => {
+        onFilters(DEFAULT_FILTERS);
+        search.focus();
+      });
+      list.append(el('li', { className: 'empty' },
+        el('p', {}, 'No parks match. Your pup is judging you.'), clear));
+    }
+    if (focusedId) focusCard(focusedId);
+  }
+
+  function renderDetail(place, isSaved) {
+    const back = el('button', { type: 'button', className: 'btn btn-back' }, '← All places');
+    back.addEventListener('click', () => onSelect(null));
+
+    const saveButton = el('button', { type: 'button', className: 'btn' });
+    const showSaved = (saved) => { saveButton.textContent = saved ? '★ Saved' : '☆ Save'; };
+    showSaved(isSaved);
+    saveButton.addEventListener('click', () => showSaved(onToggleSave(place.id)));
+
+    const tile = (term, value) => el('div', { className: 'tile' }, el('dt', {}, term), el('dd', {}, value));
+    detail.replaceChildren(...[
+      back,
+      el('div', { className: 'detail-head' }, badge(place),
+        el('div', {},
+          el('h2', { tabIndex: -1 }, place.name),
+          el('p', { className: 'card-meta' }, TYPES[place.type].label))),
+      el('p', {}, [place.address, place.area].filter(Boolean).join(' · ')),
+      chips(place, false),
+      el('dl', { className: 'tiles' },
+        tile('Leash rule', TYPES[place.type].rule), tile('Size', sizeText(place))),
+      place.notes && el('p', {}, place.notes),
+      place.type !== 'on' && el('p', { className: 'reminder' },
+        'Leash on outside the posted boundary. Keep a leash in hand inside it.'),
+      place.approx && el('p', { className: 'card-meta' },
+        'Approximate location. Check the address before you go.'),
+      el('div', { className: 'detail-actions' },
+        el('a', { className: 'btn btn-primary', href: directionsUrl(place), target: '_blank', rel: 'noopener' },
+          'Directions', el('span', { className: 'visually-hidden' }, ' (opens in a new tab)')),
+        saveButton),
+    ].filter(Boolean));
+  }
+
+  return {
+    renderList,
+    // Swaps the panel between the list and one place, and moves focus with it.
+    showDetail(place, isSaved) {
+      renderDetail(place, isSaved);
+      browse.hidden = true;
+      detail.hidden = false;
+      detail.querySelector('h2').focus();
+    },
+    hideDetail(previousId) {
+      detail.hidden = true;
+      browse.hidden = false;
+      focusCard(previousId);
+    },
+    updateDetailStatus(place) {
+      detail.querySelector('.tags')?.replaceWith(chips(place, false));
+    },
+    showError() {
+      list.replaceChildren(el('li', { className: 'empty' },
+        el('p', {}, "The places didn't load. Check your connection and reload the page.")));
+    },
+  };
+}
