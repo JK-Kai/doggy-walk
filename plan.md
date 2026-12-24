@@ -6,7 +6,7 @@
 
 Leashline is a static, single-page website that maps every place in Winnipeg where you can walk a dog. It covers three kinds of place:
 
-1. **Off-leash areas.** These are the City's designated off-leash dog areas: 15 sites.
+1. **Off-leash areas.** These are the City's designated off-leash dog areas: 16 sites.
 2. **Seasonal off-leash rinks.** Community centres open their outdoor hockey rinks as off-leash runs from April through November: 9 sites.
 3. **On-leash walking parks.** A hand-picked list of good parks and trails for leashed walks: about 19 sites.
 
@@ -184,7 +184,7 @@ Keep street names readable. Recolouring must never hide labels.
 ```
 
 Rules for `parks.json`:
-- `lat`/`lon` are **approximate**. They were placed by hand. Phase 3 refines them, and the owner should check each one against the live map once, then mark it with `"verified": true`.
+- `lat`/`lon` come from the City of Winnipeg open data (Park Asset Inventory and Parks and Open Space), except Charleswood and Harte Trail, which come from OpenStreetMap. Places with `"approx": true` were placed by hand and are not confirmed. The owner should check each one against the live map once, then mark it with `"verified": true`.
 - Keep `notes` factual. Only include things the City says, or things that are plainly true of the park.
 
 ### 5.2 Seed data (use exactly this, then refine)
@@ -193,35 +193,36 @@ Rules for `parks.json`:
 
 | id | Name | Address | lat, lon (approx) | ha | Fenced | Notes |
 |---|---|---|---|---|---|---|
-| bonnycastle | Bonnycastle Park (Downtown Dog Park) | 260 Assiniboine Ave | 49.8886, -97.1418 | 0.12 | yes | Fully fenced, dog-grade artificial turf, **lit**, benches, waste bins, bottle-refill fountain in summer. On the Assiniboine Riverwalk. |
-| bourkevale | Bourkevale Park | 100 Ferry Rd | 49.8738, -97.2015 | | no | Off-leash area is south of the dike along the riverbank. |
-| brenda-leipsic | Brenda Leipsic Park | 100 Hurst Way | 49.8235, -97.1835 | 17 | no | Large open run. **Coordinates least certain: verify first.** |
-| charleswood | Charleswood Dog Park | Grant Ave at Haney St (SW corner) | 49.8552, -97.2945 | 8.22 | no | Former golf course. Multi-use: shared with skiers, snowshoers, walkers, runners, cyclists. |
-| kilcona | Kilcona Park | 1229 Springfield Rd | 49.9268, -97.0275 | 48.78 | no | Park off the McIvor entrance. Off-leash on the hill east of the parking lot, bounded by water N/E/S. Leash required past the bridge or west of the hill. Athletic fields and service-yard road are off limits. |
-| kings | King's Park | 198 King's Dr | 49.8068, -97.1262 | 4.41 | no | Off-leash area is NE of the retention pond. Multi-use. |
-| little-mountain | Little Mountain Park | 64093 Klimpke Rd, RM of Rosser | 49.9585, -97.3035 | 8.42 | no | NW corner of the park at Klimpke Rd & Farmer Ave. Summer parking at the Klimpke Rd lot (west side). Multi-use. |
-| maple-grove | Maple Grove Park | 100 Frobisher Rd | 49.7965, -97.1078 | 12.92 | puppy | Enter by the Fields for Fido kiosk; use only the area directly north of it and stay on the path. Fenced puppy pen. Sports fields nearby. |
-| mazenod | Mazenod Park | 130 Mazenod Rd | 49.8875, -97.0645 | 6 | no | Surrounds the retention pond, bounded by Mazenod Rd, Camiel Sys St and Beghin St. |
-| devonshire | Devonshire Village Dog Park (Sir Wilfrid Laurier Park) | 70 Cal Gardner Dr | 49.9385, -97.0455 | | no | **Verify coordinates.** |
-| sturgeon-silver | Sturgeon Rd & Silver Ave Dog Park | NE corner Sturgeon Rd & Murray Park Rd | 49.8935, -97.2835 | 4.03 | no | Use the northeast area. |
+| bonnycastle | Bonnycastle Park (Downtown Dog Park) | 260 Assiniboine Ave | 49.88574, -97.13641 | 0.12 | yes | Fully fenced, dog-grade artificial turf, **lit**, benches, waste bins, bottle-refill fountain in summer. On the Assiniboine Riverwalk. |
+| bourkevale | Bourkevale Park | 100 Ferry Rd | 49.87384, -97.22091 | | no | Off-leash area is south of the dike along the riverbank. |
+| brenda-leipsic | Brenda Leipsic Park | 100 Hurst Way | 49.84672, -97.17115 | 17 | no | Large open run. |
+| bridgwater-trails | Bridgwater Trails Dog Park | 360 Appleford Gate | 49.7892, -97.21201 | 1 | yes | In Shaheed Bhagat Singh Park. Fully fenced, with separate spaces for large and small dogs (`small_dog_area: true`). Opened July 2026. |
+| charleswood | Charleswood Dog Park | Grant Ave at Haney St (SW corner) | 49.85713, -97.26727 | 8.22 | no | Former golf course. Multi-use: shared with skiers, snowshoers, walkers, runners, cyclists. |
+| kilcona | Kilcona Park | 1229 Springfield Rd | 49.93528, -97.03078 | 48.78 | no | Park off the McIvor entrance. Off-leash on the hill east of the parking lot, bounded by water N/E/S. Leash required past the bridge or west of the hill. Athletic fields and service-yard road are off limits. |
+| kings | King's Park | 198 King's Dr | 49.79704, -97.12043 | 4.41 | no | Off-leash area is NE of the retention pond. Multi-use. |
+| little-mountain | Little Mountain Park | 64093 Klimpke Rd, RM of Rosser | 49.95835, -97.25123 | 8.42 | no | NW corner of the park at Klimpke Rd & Farmer Ave. Summer parking at the Klimpke Rd lot (west side). Multi-use. |
+| maple-grove | Maple Grove Park | 100 Frobisher Rd | 49.79468, -97.1279 | 12.92 | puppy | Enter by the Fields for Fido kiosk; use only the area directly north of it and stay on the path. Fenced puppy pen. Sports fields nearby. |
+| mazenod | Mazenod Park | 130 Mazenod Rd | 49.881, -97.04746 | 6 | no | Surrounds the retention pond, bounded by Mazenod Rd, Camiel Sys St and Beghin St. |
+| devonshire | Devonshire Village Dog Park (Sir Wilfrid Laurier Park) | 70 Cal Gardner Dr | 49.89897, -97.04943 | | no | |
+| sturgeon-silver | Sturgeon Rd & Silver Ave Dog Park | NE corner Sturgeon Rd & Murray Park Rd | 49.89612, -97.27605 | 4.03 | no | Use the northeast area. |
 | transcona | Transcona Dog Park | 300 Transcona Blvd | 49.8865, -96.9935 | | no | Separate small-dog and large-dog areas (`small_dog_area: true`). **Verify coordinates.** |
-| westview | Westview Park | 1 Midland St (Midland & Saskatchewan Ave) | 49.9058, -97.1815 | 4 | no | The entire park is off-leash. Multi-use; hill with city views. |
-| whyte-ridge | Whyte Ridge Dog Park | 145 Cloverwood Rd (Whyte Ridge CC) | 49.8195, -97.2045 | | yes | Opened July 2025, replacing the old seasonal rink run. |
-| woodsworth | Woodsworth Park | 1850 Hekla Ave | 49.9492, -97.1870 | | no | Turn west on Hekla off Keewatin St; the area is north of the parking lot. |
+| westview | Westview Park | 1 Midland St (Midland & Saskatchewan Ave) | 49.90388, -97.19237 | 4 | no | The entire park is off-leash. Multi-use; hill with city views. |
+| whyte-ridge | Whyte Ridge Dog Park | 145 Cloverwood Rd (Whyte Ridge CC) | 49.81532, -97.21485 | | yes | Opened July 2025, replacing the old seasonal rink run. |
+| woodsworth | Woodsworth Park | 1850 Hekla Ave | 49.93059, -97.20331 | | no | Turn west on Hekla off Keewatin St; the area is north of the parking lot. |
 
 **Seasonal off-leash rinks (type `rink`, open April–November, fenced):**
 
 | id | Name | Address | lat, lon (approx) |
 |---|---|---|---|
-| bronx-park | Bronx Park CC | 720 Henderson Hwy | 49.9388, -97.1005 |
-| valley-gardens | Civic Park / Valley Gardens CC | 218 Antrim Rd | 49.9445, -97.0745 |
-| fort-garry-hobson | Fort Garry CC: Gary Hobson Site (north rink) | 880 Oakenwald Ave | 49.8268, -97.1462 |
-| fort-garry-victoria | Fort Garry CC: Victoria Site (south rink) | 80 Derek St | 49.8135, -97.1455 |
-| norberry | Norberry Glen-Lee CC | 26 Molgat Ave | 49.8325, -97.1168 |
-| norwood | Norwood CC | 87 Walmer St | 49.8795, -97.1188 |
-| ryerson | South Winnipeg CC: Ryerson Site | 577 Dalhousie Dr | 49.7965, -97.1610 |
-| waverley-heights | South Winnipeg CC: Waverley Heights Site | 1885 Chancellor Dr | 49.8105, -97.1770 |
-| winakwa | Winakwa CC | 980 Winakwa Rd | 49.8540, -97.0855 |
+| bronx-park | Bronx Park CC | 720 Henderson Hwy | 49.92722, -97.10699 |
+| valley-gardens | Civic Park / Valley Gardens CC | 218 Antrim Rd | 49.91928, -97.07077 |
+| fort-garry-hobson | Fort Garry CC: Gary Hobson Site (north rink) | 880 Oakenwald Ave | 49.84247, -97.14818 |
+| fort-garry-victoria | Fort Garry CC: Victoria Site (south rink) | 80 Derek St | 49.84694, -97.15853 |
+| norberry | Norberry Glen-Lee CC | 26 Molgat Ave | 49.84402, -97.11512 |
+| norwood | Norwood CC | 87 Walmer St | 49.87964, -97.12837 |
+| ryerson | South Winnipeg CC: Ryerson Site | 577 Dalhousie Dr | 49.78422, -97.1469 |
+| waverley-heights | South Winnipeg CC: Waverley Heights Site | 1885 Chancellor Dr | 49.80977, -97.16063 |
+| winakwa | Winakwa CC | 980 Winakwa Rd | 49.8631, -97.07376 |
 
 Rink note (shown on every rink): *"Run by the community centre inside the outdoor hockey rink when there is no ice. Open April through November. Call the centre for hours, closures and private bookings."*
 
@@ -229,25 +230,25 @@ Rink note (shown on every rink): *"Run by the community centre inside the outdoo
 
 | id | Name | Access / address | lat, lon (approx) | Notes |
 |---|---|---|---|---|
-| assiniboine-park | Assiniboine Park | 55 Pavilion Cres | 49.8725, -97.2330 | Paved paths, duck pond, river trail. Leash required. Only service animals in the Zoo, Pavilion and conservatory. |
-| assiniboine-forest | Assiniboine Forest | Chalfont Rd at Grant Ave | 49.8555, -97.2410 | Forest trail to Eve Werier Pond and the deer-viewing platform. Deer and foxes are common. |
+| assiniboine-park | Assiniboine Park | 55 Pavilion Cres | 49.87094, -97.23461 | Paved paths, duck pond, river trail. Leash required. Only service animals in the Zoo, Pavilion and conservatory. |
+| assiniboine-forest | Assiniboine Forest | Chalfont Rd at Grant Ave | 49.85111, -97.24188 | Forest trail to Eve Werier Pond and the deer-viewing platform. Deer and foxes are common. |
 | the-forks | The Forks & Riverwalk | 1 Forks Market Rd | 49.8878, -97.1305 | Riverside paths linking to the Assiniboine Riverwalk and the Bonnycastle dog park. |
-| kildonan-park | Kildonan Park | 2015 Main St | 49.9505, -97.1055 | Shady riverside loops along the Red. |
-| st-vital-park | St. Vital Park | 190 River Rd | 49.8255, -97.1295 | Duck pond, riverbank trails, flat loop. |
-| bois-des-esprits | Bois-des-Esprits | Shorehill Dr at Royalwood Dr | 49.8325, -97.0915 | Forest trails along the Seine, with carved tree sculptures. |
+| kildonan-park | Kildonan Park | 2015 Main St | 49.94352, -97.10298 | Shady riverside loops along the Red. |
+| st-vital-park | St. Vital Park | 190 River Rd | 49.82883, -97.14134 | Duck pond, riverbank trails, flat loop. |
+| bois-des-esprits | Bois-des-Esprits | Shorehill Dr at Royalwood Dr | 49.8283, -97.0809 | Forest trails along the Seine, with carved tree sculptures. |
 | seine-greenway | Seine River Greenway | Marion St access | 49.8650, -97.1035 | Long trail ribbon along the Seine. |
-| omands-creek | Omand's Creek Park | off Raleigh / Wolseley Ave W | 49.8925, -97.1975 | Creek path with the "Fish Bridge"; connects north to Westview. |
-| sturgeon-creek | Sturgeon Creek & Bruce Park | Bruce Park, St. James | 49.8830, -97.2595 | Shaded creek trail, footbridges. |
-| harte-trail | Harte Trail | Shaftesbury Blvd access | 49.8610, -97.2750 | Packed-gravel rail trail west through Charleswood. |
-| crescent-drive | Crescent Drive Park | 781 Crescent Dr | 49.8440, -97.1475 | Quiet riverbank paths. |
-| churchill-drive | Churchill Drive Park | Churchill Dr at Hay St | 49.8605, -97.1225 | Riverside path around the Riverview bend. |
-| bunns-creek | Bunn's Creek Centennial Park | Rothesay St access | 49.9535, -97.0820 | Creek valley trail, footbridges, woods. |
-| frasers-grove | Fraser's Grove Park | east bank of the Red | 49.9420, -97.0955 | Riverbank woods across from Kildonan Park. |
-| munson-wellington | Munson Park & Wellington Crescent | Wellington Cres at Cambridge St | 49.8730, -97.1695 | Elm-lined street walk along the Assiniboine. |
-| vimy-ridge | Vimy Ridge Memorial Park | Canora St at Portage Ave | 49.8815, -97.1615 | Wolseley neighbourhood park. |
-| henteleff | Henteleff Park | 1271 St. Mary's Rd | 49.7990, -97.1205 | Riverbank forest and prairie trails. |
-| stephen-juba | Stephen Juba Park & Waterfront Dr | Waterfront Dr | 49.8990, -97.1295 | Riverside path north from The Forks. |
-| kilcona-trails | Kilcona Park trails (on-leash part) | 1229 Springfield Rd | 49.9205, -97.0335 | Paved loop around the ponds; leash required outside the off-leash hill. |
+| omands-creek | Omand's Creek Park | off Raleigh / Wolseley Ave W | 49.87981, -97.19274 | Creek path with the "Fish Bridge"; connects north to Westview. |
+| sturgeon-creek | Sturgeon Creek & Bruce Park | Bruce Park, St. James | 49.87646, -97.22566 | Shaded creek trail, footbridges. |
+| harte-trail | Harte Trail | Shaftesbury Blvd access | 49.84561, -97.23259 | Packed-gravel rail trail west through Charleswood. |
+| crescent-drive | Crescent Drive Park | 781 Crescent Dr | 49.835, -97.13586 | Quiet riverbank paths. |
+| churchill-drive | Churchill Drive Park | Churchill Dr at Hay St | 49.85958, -97.11955 | Riverside path around the Riverview bend. |
+| bunns-creek | Bunn's Creek Centennial Park | Rothesay St access | 49.9496, -97.05911 | Creek valley trail, footbridges, woods. |
+| frasers-grove | Fraser's Grove Park | east bank of the Red | 49.93794, -97.10273 | Riverbank woods across from Kildonan Park. |
+| munson-wellington | Munson Park & Wellington Crescent | Wellington Cres at Cambridge St | 49.87463, -97.15945 | Elm-lined street walk along the Assiniboine. |
+| vimy-ridge | Vimy Ridge Memorial Park | Canora St at Portage Ave | 49.88506, -97.1672 | Wolseley neighbourhood park. |
+| henteleff | Henteleff Park | 1271 St. Mary's Rd | 49.80789, -97.12189 | Riverbank forest and prairie trails. |
+| stephen-juba | Stephen Juba Park & Waterfront Dr | Waterfront Dr | 49.89707, -97.1328 | Riverside path north from The Forks. |
+| kilcona-trails | Kilcona Park trails (on-leash part) | 1229 Springfield Rd | 49.93149, -97.02079 | Paved loop around the ponds; leash required outside the off-leash hill. |
 
 ### 5.3 Making pins street-accurate (`osm.js`)
 
@@ -375,8 +376,8 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 
 ## 11. Definition of done
 - [ ] Streets, paths, water and park shapes show from OpenStreetMap at every zoom level from 10 to 18.
-- [ ] All 15 off-leash areas, 9 rinks and 19 on-leash parks appear as pins and cards.
-- [ ] At least 12 of the 15 off-leash pins snap to an OSM `dog_park` boundary, or are hand-verified (`verified: true`). Brenda Leipsic, Devonshire and Transcona must be checked by hand.
+- [ ] All 16 off-leash areas, 9 rinks and 19 on-leash parks appear as pins and cards.
+- [ ] At least 12 of the 16 off-leash pins snap to an OSM `dog_park` boundary, or are hand-verified (`verified: true`). Transcona must be checked by hand.
 - [ ] The filters, search, open-now chip and saved list all work, and persist across reloads.
 - [ ] Near me works on iPhone Safari and Android Chrome. Set my spot works on desktop.
 - [ ] Directions opens Google Maps in walking mode to the right place.

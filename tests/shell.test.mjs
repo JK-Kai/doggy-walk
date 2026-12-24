@@ -27,10 +27,10 @@ test('nav links point at focusable sections; key elements exist', () => {
 });
 
 test('hero stats and place count', () => {
-  for (const s of ['15 off-leash areas', '9 seasonal rinks', '19 on-leash parks']) {
+  for (const s of ['16 off-leash areas', '9 seasonal rinks', '19 on-leash parks']) {
     assert.ok(html.includes(s), s);
   }
-  assert.match(html, /<p id="place-count">43 places<\/p>/);
+  assert.match(html, /<p id="place-count">44 places<\/p>/);
 });
 
 test('rules: six cards, City link, 311', () => {
