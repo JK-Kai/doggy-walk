@@ -18,8 +18,7 @@ You need `node` 18 or newer. Nothing else to install.
 npx serve . -l tcp://127.0.0.1:5173
 ```
 
-Open http://127.0.0.1:5173. The map and park boundaries load from the internet; the page still
-works without them.
+Open http://127.0.0.1:5173. The page loads its fonts from Google Fonts and still works without them.
 
 ## Run the checks
 
@@ -42,6 +41,3 @@ GitHub Pages is currently off for this repository. To publish the site:
 
 The site would then be at https://jk-kai.github.io/doggy-walk/. See
 [GitHub's guide to publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-This README does not cover Azure Static Web Apps, editing `data/parks.json` or OpenStreetMap
-snapshots. Those come in phase 7 of `plan.md`.

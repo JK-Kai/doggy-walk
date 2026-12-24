@@ -107,4 +107,11 @@ test('content links have a 44px tap area without breaking the sentence', () => {
   };
   assert.ok(pad('top') >= 13, `padding-top ${pad('top')}px`);
   assert.ok(pad('bottom') >= 13, `padding-bottom ${pad('bottom')}px`);
+  // Without position: relative the next line paints over the bottom padding and the tap area shrinks to about 37px.
+  assert.match(body, /position:\s*relative/);
+  // The focus ring hugs the text: a focus rule shrinks the padding back to 2px.
+  const focus = css.match(/\.content a:focus-visible\s*{([^}]*)}/);
+  assert.ok(focus, 'a `.content a:focus-visible` rule exists');
+  const fpad = focus[1].match(/padding-block:\s*([\d.]+)px/);
+  assert.ok(fpad && Number(fpad[1]) <= 2, 'focus padding is 2px or less');
 });
