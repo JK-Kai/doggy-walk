@@ -1,5 +1,6 @@
 import { openStatus } from './geo.js';
-import { createList, filterPlaces, normalizeFilters } from './list.js';
+import { createList, filterPlaces, normalizeFilters, toggleType, typesShown } from './list.js';
+import { createMap } from './map.js';
 import { load, save } from './store.js';
 
 // Mobile menu toggle.
@@ -37,13 +38,17 @@ const state = {
 };
 
 const list = createList({ onFilters: setFilters, onSelect: selectPlace, onToggleSave: toggleSave });
+let map = null; // set once the map is ready; the list works without it
 const findPlace = (id) => state.places.find((p) => p.id === id);
 
 // Redraws everything that depends on the filters.
 function refresh() {
   // Before the data arrives, or if it never does, keep what's on screen.
   if (!state.places.length) return;
-  list.renderList(filterPlaces(state.places, state.filters, state.saved), state.filters, state.saved);
+  const visible = filterPlaces(state.places, state.filters, state.saved);
+  list.renderList(visible, state.filters, state.saved);
+  map?.setVisible(visible.map((p) => p.id));
+  map?.setTypes(typesShown(state.filters));
 }
 
 function setFilters(patch) {
@@ -53,12 +58,13 @@ function setFilters(patch) {
 }
 
 // Pass null to go back to the list.
-function selectPlace(id) {
+function selectPlace(id, { fly = true } = {}) {
   const previousId = state.selectedId;
   const place = findPlace(id);
   state.selectedId = place ? id : null;
   if (place) list.showDetail(place, state.saved.has(id));
   else if (previousId) list.hideDetail(previousId);
+  map?.select(state.selectedId, { fly });
 }
 
 function toggleSave(id) {
@@ -66,6 +72,41 @@ function toggleSave(id) {
   save(FAVS_KEY, [...state.saved]);
   refresh();
   return state.saved.has(id);
+}
+
+// Pointing at or tabbing to a card lifts its pin.
+const placeList = document.getElementById('place-list');
+const highlightCard = (e) => map?.highlight(e.target.closest('[data-key]')?.dataset.key ?? null);
+for (const type of ['pointerover', 'focusin']) placeList.addEventListener(type, highlightCard);
+for (const type of ['pointerleave', 'focusout']) placeList.addEventListener(type, () => map?.highlight(null));
+
+function mapNote(text) {
+  const note = document.createElement('p');
+  note.className = 'map-note';
+  note.setAttribute('role', 'status');
+  document.getElementById('map').append(note);
+  note.textContent = text;
+  return note;
+}
+
+async function startMap() {
+  try {
+    map = await createMap({
+      container: document.getElementById('map'),
+      places: state.places,
+      onSelect: (id) => selectPlace(id, { fly: false }),
+      onTypeToggle: (type) => setFilters(toggleType(state.filters, type)),
+      onFallback: () => {
+        const note = mapNote("The usual map didn't load, so here's a plainer one.");
+        setTimeout(() => note.remove(), 8000);
+      },
+    });
+    refresh();
+    if (state.selectedId) map.select(state.selectedId, { fly: true });
+  } catch (error) {
+    console.error(error);
+    mapNote("The map didn't load. The list of places still works.");
+  }
 }
 
 // Redraw on the minute only when a status flips, so screen readers aren't interrupted.
@@ -76,6 +117,7 @@ try {
   if (!response.ok) throw new Error(`parks.json: HTTP ${response.status}`);
   state.places = (await response.json()).places;
   refresh();
+  startMap();
   let lastStatus = statusKey();
   setInterval(() => {
     if (statusKey() === lastStatus) return;
