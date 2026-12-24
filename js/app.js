@@ -41,6 +41,8 @@ const findPlace = (id) => state.places.find((p) => p.id === id);
 
 // Redraws everything that depends on the filters.
 function refresh() {
+  // Before the data arrives, or if it never does, keep what's on screen.
+  if (!state.places.length) return;
   list.renderList(filterPlaces(state.places, state.filters, state.saved), state.filters, state.saved);
 }
 

@@ -160,7 +160,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 }
 .tabs button { flex: auto; padding: 0 10px; font-size: 1rem; white-space: nowrap; }
 .tabs [aria-pressed="true"], .chips [aria-pressed="true"] { background: var(--sun-deep); border-color: var(--sun-deep); }
-.chips [aria-pressed="true"]:not([data-filter="saved"])::before { content: "✓ "; content: "✓ " / ""; }
+.tabs [aria-pressed="true"]::before, .chips [aria-pressed="true"]::before { content: "✓ "; content: "✓ " / ""; }
 
 /* Place cards: the list scrolls inside the sheet on mobile */
 #place-list {

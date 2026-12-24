@@ -118,6 +118,7 @@ test('store survives missing storage and bad JSON', () => {
   }
 });
 
-test('pressed chips keep their checkmark without content alt-text support', () => {
-  assert.match(read('../css/style.css'), /content: "✓ "; content: "✓ " \/ "";/);
+test('every pressed tab and chip gets a checkmark, with or without content alt-text support', () => {
+  assert.match(read('../css/style.css'),
+    /^\.tabs \[aria-pressed="true"\]::before, \.chips \[aria-pressed="true"\]::before \{ content: "✓ "; content: "✓ " \/ ""; \}$/m);
 });

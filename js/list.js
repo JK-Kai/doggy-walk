@@ -102,11 +102,14 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
     const card = e.target.closest('[data-key]');
     if (card) onSelect(card.dataset.key);
   });
-  detail.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') onSelect(null);
+  // On #explore, not the panel: clicking plain text in the panel moves focus up to it.
+  $('explore').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !detail.hidden) onSelect(null);
   });
 
-  const focusCard = (id) => list.querySelector(`[data-key="${CSS.escape(id)}"]`)?.focus();
+  // A filter may have removed the card: then take the first card, or "Clear filters".
+  const focusCard = (id) => (list.querySelector(`[data-key="${CSS.escape(id)}"]`)
+    ?? list.querySelector('button'))?.focus();
 
   function renderList(visible, filters, savedIds) {
     const focusedId = list.contains(document.activeElement) && document.activeElement.dataset.key;
@@ -149,7 +152,8 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
         el('div', {},
           el('h2', { tabIndex: -1 }, place.name),
           el('p', { className: 'card-meta' }, TYPES[place.type].label))),
-      el('p', {}, [place.address, place.area].filter(Boolean).join(' · ')),
+      el('p', {}, [place.address, !place.address.includes(place.area) && place.area]
+        .filter(Boolean).join(' · ')),
       chips(place, false),
       el('dl', { className: 'tiles' },
         tile('Leash rule', TYPES[place.type].rule), tile('Size', sizeText(place))),
@@ -183,6 +187,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       detail.querySelector('.tags')?.replaceWith(chips(place, false));
     },
     showError() {
+      $('place-count').textContent = '';
       list.replaceChildren(el('li', { className: 'empty' },
         el('p', {}, "The places didn't load. Check your connection and reload the page.")));
     },
