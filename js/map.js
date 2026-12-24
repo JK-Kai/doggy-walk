@@ -179,7 +179,7 @@ export async function createMap({ container, places, onSelect, onTypeToggle, onF
     map.cooperativeGestures[narrow.matches ? 'enable' : 'disable']();
   });
 
-  // Before the pins in the page, so Tab reaches the controls and legend without passing 43 pins.
+  // Before the pins in the page, so Tab reaches the controls and legend without passing every pin.
   const { legend, buttons } = createLegend(onTypeToggle);
   container.prepend(container.querySelector('.maplibregl-control-container'), legend);
 

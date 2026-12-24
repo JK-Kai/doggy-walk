@@ -6,7 +6,7 @@ JavaScript with no build step and no backend. [`plan.md`](plan.md) is the full s
 
 ## Status
 
-Phases 1 to 3 of `plan.md` are built: the page shell, the list of 43 places with search, filters
+Phases 1 to 3 of `plan.md` are built: the page shell, the list of places with search, filters
 and details, and the street map with a pin for each place. Still to come: "Near me" and distances
 (phase 4), park boundaries (phase 5), and deep links and Share (phase 6).
 
