@@ -17,8 +17,8 @@ const ids = (list) => list.map((p) => p.id);
 test('parks.json has every place in plan.md 5.2, at its coordinates', () => {
   const seed = read('../plan.md').split('### 5.2')[1].split('### 5.3')[0];
   const rows = [...seed.matchAll(/^\| ([a-z-]+) \| ([^|]+) \| ([^|]+) \| (49\.\d+), (-9\d\.\d+) \|/gm)];
-  assert.equal(rows.length, 43);
-  assert.equal(places.length, 43);
+  assert.equal(rows.length, 45);
+  assert.equal(places.length, 45);
   for (const [, id, name, address, lat, lon] of rows) {
     const { name: n, address: a, lat: la, lon: lo } = byId(id);
     assert.deepEqual([n, a, la, lo], [name, address, Number(lat), Number(lon)]);
@@ -31,7 +31,7 @@ test('parks.json has the sizes, fencing, lighting and notes from plan.md 5.2', (
   const rows = [...seed.matchAll(/^\| [a-z-]+ \|.*\|$/gm)]
     .map(([row]) => row.slice(1, -1).split('|').map((cell) => cell.trim()))
     .filter(([id]) => id !== 'id');
-  assert.equal(rows.length, 43);
+  assert.equal(rows.length, 45);
   // The tables carry reminders to the owner and markdown, which don't belong on the page.
   const clean = (text) => text.replace(/\*\*[^*]*verify[^*]*\*\*/gi, '')
     .replace(/ \(`small_dog_area: true`\)/, '').replaceAll('**', '').trim() || undefined;
@@ -46,7 +46,7 @@ test('parks.json has the sizes, fencing, lighting and notes from plan.md 5.2', (
     else assert.deepEqual(facts, ['on', undefined, undefined, clean(row[4])], p.id);
   }
   assert.deepEqual(ids(places.filter((p) => p.lit)), ['bonnycastle']);
-  assert.deepEqual(ids(places.filter((p) => p.small_dog_area)), ['transcona']);
+  assert.deepEqual(ids(places.filter((p) => p.small_dog_area)), ['bridgwater-trails', 'transcona']);
 });
 
 test('off-leash areas are open 7 am to 11 pm Winnipeg time, summer and winter', () => {
@@ -73,23 +73,23 @@ test('on-leash parks have no open status', () => {
 });
 
 test('type tabs: off-leash includes rinks, and the rinks chip removes them', () => {
-  assert.equal(show({}).length, 43);
-  assert.equal(show({ tab: 'off' }).length, 24);
-  assert.equal(show({ tab: 'off', rinks: false }).length, 15);
-  assert.equal(show({ tab: 'on' }).length, 19);
+  assert.equal(show({}).length, 45);
+  assert.equal(show({ tab: 'off' }).length, 25);
+  assert.equal(show({ tab: 'off', rinks: false }).length, 16);
+  assert.equal(show({ tab: 'on' }).length, 20);
 });
 
 test('chips narrow the list and combine', () => {
-  assert.deepEqual(ids(show({ fenced: true, rinks: false })), ['bonnycastle', 'whyte-ridge']);
+  assert.deepEqual(ids(show({ fenced: true, rinks: false })), ['bonnycastle', 'bridgwater-trails', 'whyte-ridge']);
   assert.ok(show({ big: true }).every((p) => p.hectares >= 4));
   assert.ok(ids(show({ big: true })).includes('westview')); // exactly 4 ha
-  assert.deepEqual(ids(show({ smallDog: true })), ['transcona']);
+  assert.deepEqual(ids(show({ smallDog: true })), ['bridgwater-trails', 'transcona']);
   assert.deepEqual(ids(show({ saved: true }, july, new Set(['kings']))), ['kings']);
 });
 
 test('open now follows the clock and season', () => {
-  assert.equal(show({ openNow: true }).length, 24);
-  assert.equal(show({ openNow: true }, new Date('2026-12-24T18:00:00Z')).length, 15);
+  assert.equal(show({ openNow: true }).length, 25);
+  assert.equal(show({ openNow: true }, new Date('2026-12-24T18:00:00Z')).length, 16);
   assert.equal(show({ openNow: true }, new Date('2026-12-24T08:00:00Z')).length, 0);
 });
 
@@ -111,14 +111,14 @@ test('sorted by type, then name', () => {
 });
 
 test('count label', () => {
-  assert.equal(countLabel(places), '43 places · 24 off-leash');
+  assert.equal(countLabel(places), '45 places · 25 off-leash');
   assert.equal(countLabel([byId('kings')]), '1 place · 1 off-leash');
   assert.equal(countLabel([]), '0 places');
 });
 
 test('directions go to the place, on foot', () => {
   assert.equal(directionsUrl(byId('westview')),
-    'https://www.google.com/maps/dir/?api=1&destination=49.9058,-97.1815&travelmode=walking');
+    'https://www.google.com/maps/dir/?api=1&destination=49.90388,-97.19237&travelmode=walking');
 });
 
 test('damaged saved filters fall back to the defaults', () => {
