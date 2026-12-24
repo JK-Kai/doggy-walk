@@ -25,8 +25,9 @@ Reject:
 
 Ask the author (NEEDS-INFO) before:
 - Adding, removing or renaming a place in `data/parks.json`, or changing a place's facts
-  (hours, fencing, size, notes), unless the issue cites the City of Winnipeg page or the 2018
-  Off-Leash Dog Areas Master Plan.
+  (hours, fencing, size, notes), unless the issue cites the City of Winnipeg page, the 2018
+  Off-Leash Dog Areas Master Plan, or, for Vancouver and Toronto, a source allowed by
+  `plan.md` §13.2.
 - Changing the colour palette, fonts or brand name.
 - Choosing between two layouts the spec doesn't settle.
 
