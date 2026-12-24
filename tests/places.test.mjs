@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openStatus } from '../js/geo.js';
-import { DEFAULT_FILTERS, countLabel, directionsUrl, filterPlaces, normalizeFilters } from '../js/list.js';
+import { DEFAULT_FILTERS, countLabel, createList, directionsUrl, filterPlaces, normalizeFilters } from '../js/list.js';
 import { load, save } from '../js/store.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -23,6 +23,30 @@ test('parks.json has every place in plan.md 5.2, at its coordinates', () => {
     const { name: n, address: a, lat: la, lon: lo } = byId(id);
     assert.deepEqual([n, a, la, lo], [name, address, Number(lat), Number(lon)]);
   }
+});
+
+test('parks.json has the sizes, fencing, lighting and notes from plan.md 5.2', () => {
+  const plan = read('../plan.md');
+  const seed = plan.split('### 5.2')[1].split('### 5.3')[0];
+  const rows = [...seed.matchAll(/^\| [a-z-]+ \|.*\|$/gm)]
+    .map(([row]) => row.slice(1, -1).split('|').map((cell) => cell.trim()))
+    .filter(([id]) => id !== 'id');
+  assert.equal(rows.length, 43);
+  // The tables carry reminders to the owner and markdown, which don't belong on the page.
+  const clean = (text) => text.replace(/\*\*[^*]*verify[^*]*\*\*/gi, '')
+    .replace(/ \(`small_dog_area: true`\)/, '').replaceAll('**', '').trim() || undefined;
+  const rinkNote = seed.match(/^Rink note .*\*"(.+)"\*$/m)[1];
+  const fencing = { yes: true, no: false, puppy: 'puppy' };
+  for (const row of rows) {
+    const p = byId(row[0]);
+    const facts = [p.type, p.hectares, p.fenced, p.notes];
+    if (row.length === 7) {
+      assert.deepEqual(facts, ['off', Number(row[4]) || undefined, fencing[row[5]], clean(row[6])], p.id);
+    } else if (row.length === 4) assert.deepEqual(facts, ['rink', undefined, true, rinkNote], p.id);
+    else assert.deepEqual(facts, ['on', undefined, undefined, clean(row[4])], p.id);
+  }
+  assert.deepEqual(ids(places.filter((p) => p.lit)), ['bonnycastle']);
+  assert.deepEqual(ids(places.filter((p) => p.small_dog_area)), ['transcona']);
 });
 
 test('off-leash areas are open 7 am to 11 pm Winnipeg time, summer and winter', () => {
@@ -101,6 +125,29 @@ test('damaged saved filters fall back to the defaults', () => {
   assert.deepEqual(normalizeFilters(null), DEFAULT_FILTERS);
   assert.deepEqual(normalizeFilters({ tab: 'cats', search: 5, fenced: true, junk: 1 }),
     { ...DEFAULT_FILTERS, fenced: true });
+});
+
+test('leaving the detail view focuses the card, or the search box if the card is gone', () => {
+  const focused = [];
+  const cards = { kings: { focus: () => focused.push('kings') } };
+  const elements = {};
+  const element = (id) => (elements[id] ??= {
+    addEventListener() {},
+    focus: () => focused.push(id),
+    querySelector: (selector) => cards[selector.match(/"(.+)"/)[1]] ?? null,
+  });
+  globalThis.document = { getElementById: element, querySelectorAll: () => [] };
+  globalThis.CSS = { escape: String };
+  try {
+    const list = createList({});
+    list.hideDetail('kings');
+    delete cards.kings;
+    list.hideDetail('kings');
+    assert.deepEqual(focused, ['kings', 'search']);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.CSS;
+  }
 });
 
 test('store survives missing storage and bad JSON', () => {

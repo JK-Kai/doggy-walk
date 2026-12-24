@@ -106,10 +106,12 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
     if (e.key === 'Escape') onSelect(null);
   });
 
-  const focusCard = (id) => list.querySelector(`[data-key="${CSS.escape(id)}"]`)?.focus();
+  // The card may be gone (un-saved, or a status flipped); keep keyboard focus in the panel.
+  const focusCard = (id) => (list.querySelector(`[data-key="${CSS.escape(id)}"]`) ?? search).focus();
 
   function renderList(visible, filters, savedIds) {
-    const focusedId = list.contains(document.activeElement) && document.activeElement.dataset.key;
+    const hadFocus = list.contains(document.activeElement);
+    const focusedId = document.activeElement?.dataset.key;
     if (search.value !== filters.search) search.value = filters.search;
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === filters.tab)));
     toggles.forEach((b) => b.setAttribute('aria-pressed', String(filters[b.dataset.filter])));
@@ -130,7 +132,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       list.append(el('li', { className: 'empty' },
         el('p', {}, 'No parks match. Your pup is judging you.'), clear));
     }
-    if (focusedId) focusCard(focusedId);
+    if (hadFocus) focusCard(focusedId);
   }
 
   function renderDetail(place, isSaved) {
