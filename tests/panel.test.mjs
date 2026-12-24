@@ -24,7 +24,8 @@ class Node {
     const key = selector.match(/data-key="(.*)"/)?.[1];
     return this.all().find((n) => (key ? n.dataset.key === key : n.tag === selector)) ?? null;
   }
-  focus() { document.activeElement = this; }
+  focus(options) { document.activeElement = this; this.focusOptions = options; }
+  scrollIntoView(options) { this.scrolled = options; }
 }
 
 const byId = {};
@@ -36,6 +37,8 @@ globalThis.document = {
   addEventListener: () => {},
 };
 globalThis.CSS = { escape: (s) => s };
+let phone = false;
+globalThis.matchMedia = () => ({ matches: phone });
 
 const { createList } = await import('../js/list.js');
 const { places } = JSON.parse(readFileSync(new URL('../data/parks.json', import.meta.url), 'utf8'));
@@ -100,4 +103,15 @@ test('a failed load stays on screen when filters are used', async () => {
     console.error = logged;
     Object.defineProperty(globalThis, 'localStorage', { value: localStorage, configurable: true });
   }
+});
+
+test('on a phone, opening a place scrolls only far enough to show its name', () => {
+  const { list } = setup();
+  phone = true;
+  list.showDetail(place('kings'), false);
+  phone = false;
+  const heading = document.activeElement;
+  assert.equal(heading.tag, 'h2');
+  assert.equal(heading.focusOptions.preventScroll, true);
+  assert.deepEqual(heading.scrolled, { block: 'end' });
 });

@@ -132,7 +132,11 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 
 /* Explore: map + places panel (mobile: map first, sheet below) */
 #explore { display: flex; flex-direction: column; }
-#map { order: 1; position: relative; width: 100%; height: 62vh; background: var(--line); }
+#map {
+  order: 1; position: relative; isolation: isolate; width: 100%; height: 62vh; min-height: 380px;
+  background: var(--line); scroll-margin-top: var(--header-h);
+  overflow: clip; /* hidden would let a focused pin outside the view scroll the map's contents */
+}
 #places-panel {
   order: 2; position: relative;
   background: var(--paper); border: 3px solid var(--paper); border-bottom: 0;
@@ -197,7 +201,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 #place-detail p { margin: 12px 0; }
 .btn-back { border-color: var(--line); }
 .detail-head { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
-.detail-head h2 { font-weight: 600; font-size: 1.5rem; line-height: 1.15; scroll-margin-top: 160px; }
+.detail-head h2 { font-weight: 600; font-size: 1.5rem; line-height: 1.15; scroll-margin-block: 160px 24px; }
 #place-detail .detail-head p { margin: 0; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
 .tile { padding: 12px; background: var(--cream); border-radius: 16px; }
@@ -257,11 +261,13 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .map-note {
   position: absolute; left: 50%; top: 12px; z-index: 5; width: max-content; max-width: calc(100% - 140px);
   margin: 0; padding: 10px 16px; transform: translateX(-50%);
-  background: var(--paper); border-radius: 16px; box-shadow: var(--shadow); font-weight: 800;
+  background: var(--paper); border-radius: 16px; box-shadow: var(--shadow); font: 800 0.875rem/1.4 var(--font-body);
 }
 .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 .maplibregl-ctrl-group button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } /* MapLibre turns it off */
 .fit-city svg { width: 22px; height: 22px; margin: auto; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right { z-index: 4; } /* above a selected pin */
+.maplibregl-ctrl-attrib { font-size: 0.8125rem; }
 .maplibregl-ctrl-bottom-right { bottom: 16px; } /* clear of the sheet, which overlaps the map */
 
 /* Content sections */
@@ -318,6 +324,13 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
   .rule-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* Phone on its side: a shorter map, with the legend beside the controls instead of below them */
+@media (min-width: 600px) and (max-width: 959px) and (max-height: 500px) {
+  #map { min-height: 300px; }
+  .map-legend { display: grid; right: auto; bottom: 26px; }
+  .legend-item { display: flex; align-items: center; gap: 12px; }
+}
+
 @media (min-width: 960px) {
   #menu-toggle { display: none; }
   #site-nav, .site-header.menu-open #site-nav,
@@ -337,7 +350,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
     height: calc(100vh - var(--header-h)); min-height: 560px; overflow-y: auto;
   }
   .sheet-handle { display: none; }
-  .map-legend { display: grid; right: auto; bottom: 10px; }
+  .map-legend { display: grid; right: auto; bottom: 44px; } /* above the attribution on narrow maps */
   .legend-item { display: flex; align-items: center; gap: 12px; font-size: 0.875rem; }
   .maplibregl-ctrl-bottom-right { bottom: 0; }
   #place-list { max-height: none; overflow: visible; }

@@ -179,9 +179,19 @@ export async function createMap({ container, places, onSelect, onTypeToggle, onF
     map.cooperativeGestures[narrow.matches ? 'enable' : 'disable']();
   });
 
+  // Before the pins in the page, so Tab reaches the controls and legend without passing 43 pins.
+  const { legend, buttons } = createLegend(onTypeToggle);
+  container.prepend(container.querySelector('.maplibregl-control-container'), legend);
+
+  // Room for the controls, and for the legend: along the bottom, or at the left on a sideways phone.
+  const padding = () => {
+    const legendSpans = legend.offsetWidth > container.clientWidth / 2;
+    return {
+      top: 40, left: narrow.matches && !legendSpans ? 190 : 40, right: 80, bottom: legendSpans ? 160 : 80,
+    };
+  };
   const fitCity = (animate = true) => map.fitBounds(city, {
-    // On phones the legend and the sheet cover the bottom of the map.
-    padding: { top: 40, left: 40, right: 80, bottom: narrow.matches ? 160 : 40 },
+    padding: padding(),
     duration: animate && !reducedMotion.matches ? FLY_MS : 0,
   });
   fitCity(false);
@@ -207,11 +217,22 @@ export async function createMap({ container, places, onSelect, onTypeToggle, onF
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.GeolocateControl({ fitBoundsOptions: { maxZoom: 13 } }), 'top-right');
   map.addControl(new FitCityControl(() => fitCity()), 'top-right');
-  const { legend, buttons } = createLegend(onTypeToggle);
-  container.append(legend);
+
+  // Tabbing to a pin that is off the map, or under the legend or controls, brings it into view.
+  function reveal({ lon, lat }) {
+    const { x, y } = map.project([lon, lat]);
+    const { top, left, right, bottom } = padding();
+    const clearOfLegend = x > legend.offsetLeft + legend.offsetWidth + 22 || y < legend.offsetTop - 22;
+    if (clearOfLegend && x >= left && x <= container.clientWidth - right
+      && y >= top && y <= container.clientHeight - bottom) return;
+    map.easeTo({ center: [lon, lat], duration: reducedMotion.matches ? 0 : FLY_MS });
+    // The browser may have scrolled the page towards where the pin was.
+    container.scrollIntoView({ block: 'nearest' });
+  }
 
   const byId = new Map(places.map((place) => {
     const pin = createPin(place, onSelect);
+    pin.addEventListener('focus', () => { if (pin.matches(':focus-visible')) reveal(place); });
     new maplibregl.Marker({ element: pin }).setLngLat([place.lon, place.lat]).addTo(map);
     return [place.id, { place, pin }];
   }));

@@ -189,7 +189,11 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       renderDetail(place, isSaved);
       browse.hidden = true;
       detail.hidden = false;
-      detail.querySelector('h2').focus();
+      const heading = detail.querySelector('h2');
+      const stacked = matchMedia('(max-width: 959px)').matches;
+      heading.focus({ preventScroll: stacked });
+      // The sheet is below the map here: stop as soon as the name shows, so the map stays in view.
+      if (stacked) heading.scrollIntoView({ block: 'end' });
     },
     hideDetail(previousId) {
       detail.hidden = true;
