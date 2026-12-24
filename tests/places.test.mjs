@@ -17,8 +17,8 @@ const ids = (list) => list.map((p) => p.id);
 test('parks.json has every place in plan.md 5.2, at its coordinates', () => {
   const seed = read('../plan.md').split('### 5.2')[1].split('### 5.3')[0];
   const rows = [...seed.matchAll(/^\| ([a-z-]+) \| ([^|]+) \| ([^|]+) \| (49\.\d+), (-9\d\.\d+) \|/gm)];
-  assert.equal(rows.length, 44);
-  assert.equal(places.length, 44);
+  assert.equal(rows.length, 45);
+  assert.equal(places.length, 45);
   for (const [, id, name, address, lat, lon] of rows) {
     const { name: n, address: a, lat: la, lon: lo } = byId(id);
     assert.deepEqual([n, a, la, lo], [name, address, Number(lat), Number(lon)]);
@@ -31,7 +31,7 @@ test('parks.json has the sizes, fencing, lighting and notes from plan.md 5.2', (
   const rows = [...seed.matchAll(/^\| [a-z-]+ \|.*\|$/gm)]
     .map(([row]) => row.slice(1, -1).split('|').map((cell) => cell.trim()))
     .filter(([id]) => id !== 'id');
-  assert.equal(rows.length, 44);
+  assert.equal(rows.length, 45);
   // The tables carry reminders to the owner and markdown, which don't belong on the page.
   const clean = (text) => text.replace(/\*\*[^*]*verify[^*]*\*\*/gi, '')
     .replace(/ \(`small_dog_area: true`\)/, '').replaceAll('**', '').trim() || undefined;
@@ -73,10 +73,10 @@ test('on-leash parks have no open status', () => {
 });
 
 test('type tabs: off-leash includes rinks, and the rinks chip removes them', () => {
-  assert.equal(show({}).length, 44);
+  assert.equal(show({}).length, 45);
   assert.equal(show({ tab: 'off' }).length, 25);
   assert.equal(show({ tab: 'off', rinks: false }).length, 16);
-  assert.equal(show({ tab: 'on' }).length, 19);
+  assert.equal(show({ tab: 'on' }).length, 20);
 });
 
 test('chips narrow the list and combine', () => {
@@ -111,7 +111,7 @@ test('sorted by type, then name', () => {
 });
 
 test('count label', () => {
-  assert.equal(countLabel(places), '44 places · 25 off-leash');
+  assert.equal(countLabel(places), '45 places · 25 off-leash');
   assert.equal(countLabel([byId('kings')]), '1 place · 1 off-leash');
   assert.equal(countLabel([]), '0 places');
 });

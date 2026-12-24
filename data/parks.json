@@ -372,13 +372,22 @@
     },
     {
       "id": "sturgeon-creek",
-      "name": "Sturgeon Creek & Bruce Park",
+      "name": "Sturgeon Creek Park",
+      "type": "on",
+      "lat": 49.8801,
+      "lon": -97.27734,
+      "address": "62 Lonsdale Dr",
+      "area": "St. James",
+      "notes": "Shaded creek trail, footbridges."
+    },
+    {
+      "id": "bruce-park",
+      "name": "Bruce Park",
       "type": "on",
       "lat": 49.87646,
       "lon": -97.22566,
-      "address": "Bruce Park, St. James",
-      "area": "St. James",
-      "notes": "Shaded creek trail, footbridges."
+      "address": "1966 Portage Ave",
+      "area": "St. James"
     },
     {
       "id": "harte-trail",

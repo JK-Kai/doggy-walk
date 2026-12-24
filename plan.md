@@ -238,7 +238,8 @@ Rink note (shown on every rink): *"Run by the community centre inside the outdoo
 | bois-des-esprits | Bois-des-Esprits | Shorehill Dr at Royalwood Dr | 49.8283, -97.0809 | Forest trails along the Seine, with carved tree sculptures. |
 | seine-greenway | Seine River Greenway | Marion St access | 49.88244, -97.10503 | Long trail ribbon along the Seine. |
 | omands-creek | Omand's Creek Park | off Raleigh / Wolseley Ave W | 49.87981, -97.19274 | Creek path with the "Fish Bridge"; connects north to Westview. |
-| sturgeon-creek | Sturgeon Creek & Bruce Park | Bruce Park, St. James | 49.87646, -97.22566 | Shaded creek trail, footbridges. |
+| sturgeon-creek | Sturgeon Creek Park | 62 Lonsdale Dr | 49.8801, -97.27734 | Shaded creek trail, footbridges. |
+| bruce-park | Bruce Park | 1966 Portage Ave | 49.87646, -97.22566 | |
 | harte-trail | Harte Trail | Shaftesbury Blvd access | 49.84561, -97.23259 | Packed-gravel rail trail west through Charleswood. |
 | crescent-drive | Crescent Drive Park | 781 Crescent Dr | 49.835, -97.13586 | Quiet riverbank paths. |
 | churchill-drive | Churchill Drive Park | Churchill Dr at Hay St | 49.85958, -97.11955 | Riverside path around the Riverview bend. |
