@@ -6,6 +6,19 @@ export const DEFAULT_FILTERS = {
   saved: false, search: '',
 };
 
+/** Which place types the tab and the rinks chip let through, for the map legend. */
+export function typesShown({ tab, rinks }) {
+  return { off: tab !== 'on', rink: tab !== 'on' && rinks, on: tab !== 'off' };
+}
+
+/** The filter change that shows or hides one type. Hiding the last one shows the others. */
+export function toggleType(filters, type) {
+  const shown = typesShown(filters)[type];
+  if (type === 'off') return { tab: shown ? 'on' : 'all' };
+  if (type === 'on') return { tab: shown ? 'off' : 'all' };
+  return shown ? { rinks: false } : { rinks: true, tab: filters.tab === 'on' ? 'all' : filters.tab };
+}
+
 const TYPE_ORDER = ['off', 'rink', 'on'];
 const TYPES = {
   off: { letter: 'O', label: 'Off-leash area', rule: 'Off-leash 7 am–11 pm' },
