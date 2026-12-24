@@ -10,6 +10,8 @@ Leashline is a static, single-page website that maps every place in Winnipeg whe
 2. **Seasonal off-leash rinks.** Community centres open their outdoor hockey rinks as off-leash runs from April through November: 9 sites.
 3. **On-leash walking parks.** A hand-picked list of good parks and trails for leashed walks: about 19 sites.
 
+Winnipeg comes first. Vancouver and Toronto follow in phase 3b (§13), which overrides any Winnipeg-only wording elsewhere in this plan.
+
 The map has to be **street-accurate**: real streets, paths and park shapes from OpenStreetMap. It replaces an earlier prototype that only had a hand-drawn schematic map.
 
 The look should be **sunny and playful**: warm yellow and coral, chunky rounded type, sticker-style pins. It should feel like a dog park on a good day, not like a city government page.
@@ -370,6 +372,7 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 1. **Shell and design system.** Build `index.html`, `style.css` tokens, the header, the hero, the empty map container, and the sections below the map with real copy. Mobile layout and bottom sheet (static for now).
 2. **Data, list and filters.** Write `parks.json` with the seed data from §5.2, then add the cards, tabs, chips, search, sorting, open/closed chips and the detail panel. Everything works without the map.
 3. **Map.** Add MapLibre with OpenFreeMap liberty, the recolour pass (§4.4), sticker markers, select/fly sync between list and map, controls, the legend, and the raster fallback.
+   **Phase 3b. Cities (next, before phase 4).** Make the site work for more than one city, then add Vancouver and Toronto. See §13. It comes before phases 4 to 6 so that distances, boundaries, deep links and SEO are built once, for every city.
 4. **Location.** Near me, Set my spot, distance sorting, and Directions links with origin.
 5. **OSM boundaries and snapping.** Write `osm.js`, the cache, the boundary layers, the `approx` flag, and the snapshot script.
 6. **Polish.** Bottom-sheet drag with snap points, deep links, Share, favourites, the reduced-motion pass, accessibility pass, SEO tags, OG image, favicon.
@@ -394,3 +397,86 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 - In off-leash areas: owners must be present and in view, dogs must be under voice control, owners must have a leash in hand, aggressive dogs and females in heat are not allowed, holes must be filled, and all feces picked up.
 - Community-centre rink runs are seasonal, April through November.
 - Source: https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm. Re-check this page before launch, because the City adds sites over time (Whyte Ridge was added in July 2025).
+
+## 13. Phase 3b: Vancouver and Toronto
+
+A visitor picks a city and gets the same map, list and filters for it. Winnipeg stays the default and must not lose anything.
+
+Build it as three changes, in this order:
+
+1. **City support**, with Winnipeg as the only city. Nothing a visitor sees changes, except that open status can now follow each place's own hours.
+2. **Vancouver**, plus the city picker.
+3. **Toronto.**
+
+### 13.1 Scope
+- Vancouver and Toronto start with **off-leash areas only**, inside the city limits. Their on-leash parks are a later, hand-picked list, as Winnipeg's was.
+- Winnipeg's seasonal rinks have no known equivalent there. A city with no places of a type hides that type's tab, chip, legend entry and page section.
+- Not included: nearby cities (Burnaby, Mississauga), or showing several cities on one map.
+
+### 13.2 Where the facts and pins come from
+Nobody on the project can visit these parks, so every fact comes from a published source. Use the first source that has it:
+
+1. **The city itself:** its off-leash page for names, hours, fencing and restrictions, and its open data for positions.
+2. **OpenStreetMap** `leisure=dog_park` features, for positions the city doesn't publish.
+3. **Google Maps, by eye only,** to settle a disagreement. Do not copy its coordinates, names or hours into the data. The [Google Maps Platform terms](https://cloud.google.com/maps-platform/terms) (3.2.3) bar storing its content outside its services and using it with a non-Google map, and our map is OpenStreetMap. The Directions button is only a link, so it stays.
+
+Rules:
+- Each place records `"position_source": "city"` or `"osm"`.
+- Compare the city's position with OpenStreetMap's. If they are more than 250 m apart, or only an address was found, set `approx: true` and list the place in the pull request.
+- Missing facts stay missing. Never guess fencing or hours.
+- Only the owner sets `verified: true`. In these cities it is not required for launch.
+
+| | Vancouver | Toronto |
+|---|---|---|
+| Off-leash areas | 42 parks listed on the city page; some hold two or three areas | 81, per the city's 2025 strategy |
+| Facts | [Dog off-leash areas](https://vancouver.ca/parks-recreation-culture/dog-off-leash-areas.aspx) lists address, hours, fencing and restrictions for each park | [Dogs Off-Leash Areas](https://www.toronto.ca/community-people/animals-pets/pets-in-the-city/dog-off-leash-areas/) has the rules, and shows the areas on a map tool |
+| Positions | City open data portal (`opendata.vancouver.ca`) | City open data portal (`open.toronto.ca`). The [off-leash areas dataset](https://open.toronto.ca/dataset/off-leash-areas/) is marked "Retired", so find its replacement first |
+| Time zone | `America/Vancouver` | `America/Toronto` |
+
+Checked on 2026-12-24. Not checked yet: whether each open data portal has positions for every area, and the licence wording each city wants credited. Settle both at the start of that city's change. If Toronto has no usable per-area hours, launch it with hours unknown (§13.4).
+
+### 13.3 Data
+- `data/cities.json` holds one entry per city: `id`, `name`, `timezone`, `center`, `bounds` (used by the map, the Overpass query and the data check), `default_hours`, source links, attribution, and the rules copy.
+- Places move to one file per city: `data/winnipeg.json` (today's `parks.json`), `data/vancouver.json`, `data/toronto.json`. The page loads only the chosen city's file.
+- Place ids are unique across all cities, so saved places keep working under `leashline.favs.v1`.
+- New optional place fields: `position_source`, `hours`, `restrictions` (short text, for example "No dogs within 5 m of the playground"), and `closed` (the reason, when temporarily closed). `fenced` can also be `"partial"`.
+- A park whose areas have different hours or fencing gets one entry per area, for example "New Brighton Park: beach".
+- `factory/checks.sh` checks every city file, using that city's bounds.
+
+### 13.4 Hours
+Winnipeg has one rule for every off-leash area. Vancouver's hours are different for each park: many close in the middle of the day, and some change with the season. The fixed 7 am to 11 pm rule in `geo.js` would tell people a park is open when it isn't.
+
+```jsonc
+// Hadden Park: split hours from May to September, all day otherwise
+"hours": [
+  { "from": "05-01", "to": "09-30", "open": [["06:00", "10:00"], ["17:00", "22:00"]] },
+  { "from": "10-01", "to": "04-30", "open": [["06:00", "22:00"]] }
+]
+```
+
+- Status uses the place's `hours`, then the city's `default_hours`. With neither, it is unknown: the chip reads "Check posted hours" and "Open now" leaves the place out.
+- Labels come from the data: "Open till 10 am", "Opens 5 pm". The Leash rule tile shows the same hours.
+- A `closed` place is never open and says why.
+- Where a season ends on a moving date (Killarney Park uses Labour Day), use the shorter hours for the days in doubt.
+- Always use the **city's** time zone, not the visitor's. British Columbia stopped changing its clocks in 2026 and stays at UTC-7, so don't write a winter offset of UTC-8 into code or tests.
+
+### 13.5 What visitors see
+- A **city picker** in the header: a native `<select>`, at least 44px tall, that works at 360px.
+- The address holds the city: `?city=vancouver`. Without it, use the last city chosen, then Winnipeg. An unknown city falls back to Winnipeg. Never guess from the visitor's location.
+- Links to a place carry both: `?city=vancouver#park-hadden-park`.
+- Changing city reloads the list, fits the map to that city, and clears the search and the open place. Filters stay.
+- The H1, stats, page title, rules, sources and "Not an official City of … site" disclaimer all follow the city. All three cities' disclaimers name the right city.
+
+### 13.6 Rules that differ by city
+Take the wording from the city's page, and check it again before launch.
+- **Vancouver:** leash no longer than 2.5 m; at most 3 dogs per handler; dogs only on beaches with an off-leash area; fines from $250 to $10,000.
+- **Toronto:** a fine of up to $615 for a dog off-leash elsewhere; walkers with four to six dogs need a City permit; small-dog areas are for dogs up to 20 lb and 12 inches at the shoulder; no dogs on swimming beaches except November 1 to March 31.
+
+### 13.7 Done when
+- [ ] Winnipeg shows the same places, hours and rules as before.
+- [ ] Every off-leash area on Vancouver's page, and in Toronto's current list, is a card and a pin, or is named in the pull request with the reason it was left out.
+- [ ] No position comes from Google, and every place outside Winnipeg has a `position_source`.
+- [ ] Tests cover split hours, seasonal hours, unknown hours, a closed place, and a visitor in a different time zone from the city.
+- [ ] `?city=toronto` opens Toronto, and Back returns to the previous city.
+- [ ] Each city's source is credited as its licence asks, next to OpenStreetMap and OpenFreeMap.
+- [ ] No sideways scroll at 360px with the city picker.
