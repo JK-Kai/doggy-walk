@@ -117,3 +117,7 @@ test('store survives missing storage and bad JSON', () => {
     else delete globalThis.localStorage;
   }
 });
+
+test('pressed chips keep their checkmark without content alt-text support', () => {
+  assert.match(read('../css/style.css'), /content: "✓ "; content: "✓ " \/ "";/);
+});
