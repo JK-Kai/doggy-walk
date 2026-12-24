@@ -93,3 +93,18 @@ test('no font-size below 13px', () => {
     assert.ok(px >= 13, `font-size ${n}${unit}`);
   }
 });
+
+test('content links have a 44px tap area without breaking the sentence', () => {
+  const rule = css.match(/\.content a\s*{([^}]*)}/);
+  assert.ok(rule, 'a `.content a` rule exists');
+  const body = rule[1];
+  assert.doesNotMatch(body, /display:\s*(inline-block|block|flex)\b/);
+  const pad = (side) => {
+    const block = body.match(/padding-block:\s*([\d.]+)px(?:\s+([\d.]+)px)?/);
+    if (block) return side === 'top' ? Number(block[1]) : Number(block[2] ?? block[1]);
+    const m = body.match(new RegExp(`padding-${side}:\\s*([\\d.]+)px`));
+    return m ? Number(m[1]) : 0;
+  };
+  assert.ok(pad('top') >= 13, `padding-top ${pad('top')}px`);
+  assert.ok(pad('bottom') >= 13, `padding-bottom ${pad('bottom')}px`);
+});
