@@ -102,16 +102,17 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
     const card = e.target.closest('[data-key]');
     if (card) onSelect(card.dataset.key);
   });
-  detail.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') onSelect(null);
+  // On #explore, not the panel: clicking plain text in the panel moves focus up to it.
+  $('explore').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !detail.hidden) onSelect(null);
   });
 
-  // The card may be gone (un-saved, or a status flipped); keep keyboard focus in the panel.
-  const focusCard = (id) => (list.querySelector(`[data-key="${CSS.escape(id)}"]`) ?? search).focus();
+  // A filter may have removed the card: then take the first card, or "Clear filters".
+  const focusCard = (id) => (list.querySelector(`[data-key="${CSS.escape(id)}"]`)
+    ?? list.querySelector('button'))?.focus();
 
   function renderList(visible, filters, savedIds) {
-    const hadFocus = list.contains(document.activeElement);
-    const focusedId = document.activeElement?.dataset.key;
+    const focusedId = list.contains(document.activeElement) && document.activeElement.dataset.key;
     if (search.value !== filters.search) search.value = filters.search;
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === filters.tab)));
     toggles.forEach((b) => b.setAttribute('aria-pressed', String(filters[b.dataset.filter])));
@@ -132,7 +133,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       list.append(el('li', { className: 'empty' },
         el('p', {}, 'No parks match. Your pup is judging you.'), clear));
     }
-    if (hadFocus) focusCard(focusedId);
+    if (focusedId) focusCard(focusedId);
   }
 
   function renderDetail(place, isSaved) {
@@ -151,7 +152,8 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
         el('div', {},
           el('h2', { tabIndex: -1 }, place.name),
           el('p', { className: 'card-meta' }, TYPES[place.type].label))),
-      el('p', {}, [place.address, place.area].filter(Boolean).join(' · ')),
+      el('p', {}, [place.address, !place.address.includes(place.area) && place.area]
+        .filter(Boolean).join(' · ')),
       chips(place, false),
       el('dl', { className: 'tiles' },
         tile('Leash rule', TYPES[place.type].rule), tile('Size', sizeText(place))),
@@ -185,6 +187,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       detail.querySelector('.tags')?.replaceWith(chips(place, false));
     },
     showError() {
+      $('place-count').textContent = '';
       list.replaceChildren(el('li', { className: 'empty' },
         el('p', {}, "The places didn't load. Check your connection and reload the page.")));
     },

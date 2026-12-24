@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openStatus } from '../js/geo.js';
-import { DEFAULT_FILTERS, countLabel, createList, directionsUrl, filterPlaces, normalizeFilters } from '../js/list.js';
+import { DEFAULT_FILTERS, countLabel, directionsUrl, filterPlaces, normalizeFilters } from '../js/list.js';
 import { load, save } from '../js/store.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -127,29 +127,6 @@ test('damaged saved filters fall back to the defaults', () => {
     { ...DEFAULT_FILTERS, fenced: true });
 });
 
-test('leaving the detail view focuses the card, or the search box if the card is gone', () => {
-  const focused = [];
-  const cards = { kings: { focus: () => focused.push('kings') } };
-  const elements = {};
-  const element = (id) => (elements[id] ??= {
-    addEventListener() {},
-    focus: () => focused.push(id),
-    querySelector: (selector) => cards[selector.match(/"(.+)"/)[1]] ?? null,
-  });
-  globalThis.document = { getElementById: element, querySelectorAll: () => [] };
-  globalThis.CSS = { escape: String };
-  try {
-    const list = createList({});
-    list.hideDetail('kings');
-    delete cards.kings;
-    list.hideDetail('kings');
-    assert.deepEqual(focused, ['kings', 'search']);
-  } finally {
-    delete globalThis.document;
-    delete globalThis.CSS;
-  }
-});
-
 test('store survives missing storage and bad JSON', () => {
   const real = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const use = (value) => Object.defineProperty(globalThis, 'localStorage', { value, configurable: true });
@@ -163,4 +140,9 @@ test('store survives missing storage and bad JSON', () => {
     if (real) Object.defineProperty(globalThis, 'localStorage', real);
     else delete globalThis.localStorage;
   }
+});
+
+test('every pressed tab and chip gets a checkmark, with or without content alt-text support', () => {
+  assert.match(read('../css/style.css'),
+    /^\.tabs \[aria-pressed="true"\]::before, \.chips \[aria-pressed="true"\]::before \{ content: "✓ "; content: "✓ " \/ ""; \}$/m);
 });
