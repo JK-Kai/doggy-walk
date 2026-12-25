@@ -53,6 +53,7 @@ test('every city has its settings, and OpenStreetMap and OpenFreeMap credits', (
     const keys = [...read('index.html').matchAll(/data-copy="(\w+)"/g)].map(([, key]) => key);
     for (const key of ['title', 'description', ...keys]) assert.ok(isText(city.copy[key]), `${city.id} ${key}`);
     assert.equal(city.rules.length, 6);
+    assert.ok(isText(city.reminder), `${city.id} reminder`);
     assert.ok(city.copy.disclaimer.includes(`Not an official City of ${city.name} site`));
     const credits = city.attribution.map((c) => c.text).join();
     assert.match(credits, /OpenStreetMap/);

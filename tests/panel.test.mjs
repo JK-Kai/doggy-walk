@@ -122,6 +122,18 @@ const HIDEABLE = ['.tabs', '[data-filter="big"]',
   '#rinks, #rinks + .paw-divider, #site-nav a[href="#rinks"], [data-filter="rinks"]'];
 let pageCount = 0;
 
+test("the leash reminder is the city's own: leash in hand is a Winnipeg rule", () => {
+  const { list } = setup();
+  byId['place-detail'].querySelector = () => new Node('h2');
+  const reminder = (shown, city) => {
+    list.showDetail(shown, false, city);
+    return byId['place-detail'].all().find((n) => n.className === 'reminder').text;
+  };
+  assert.equal(reminder(place('kings'), winnipeg),
+    'Leash on outside the posted boundary. Keep a leash in hand inside it.');
+  assert.equal(reminder(vancouverPlaces[0], vancouver), 'Leash on outside the posted boundary.');
+});
+
 // Runs app.js afresh at an address, with the real data files and what the browser has stored.
 async function loadPage(search, stored = {}) {
   setup();
