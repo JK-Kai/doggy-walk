@@ -41,10 +41,10 @@ test('a split-hours park is closed at midday in Vancouver, wherever the device i
 });
 
 test('Hadden Park is split from May to September and open all day otherwise', () => {
-  assert.equal(label('park-hadden-park', '2027-04-30', 12), 'Open till 10 pm');
-  assert.equal(label('park-hadden-park', '2027-05-01', 12), 'Opens 5 pm');
-  assert.equal(label('park-hadden-park', '2027-09-30', 12), 'Opens 5 pm');
-  assert.equal(label('park-hadden-park', '2027-10-01', 12), 'Open till 10 pm');
+  assert.equal(label('hadden-park', '2027-04-30', 12), 'Open till 10 pm');
+  assert.equal(label('hadden-park', '2027-05-01', 12), 'Opens 5 pm');
+  assert.equal(label('hadden-park', '2027-09-30', 12), 'Opens 5 pm');
+  assert.equal(label('hadden-park', '2027-10-01', 12), 'Open till 10 pm');
 });
 
 test('Killarney Park is open all day from June 15 to September 1, the earliest Labour Day', () => {

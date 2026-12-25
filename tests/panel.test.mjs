@@ -249,7 +249,7 @@ test('changing city names the old one in history, opens the new one, and clears 
 
   // Back: the browser may restore this page, after more places were saved elsewhere.
   assert.doesNotMatch(byId['place-list'].text, /★ Saved/);
-  stored['leashline.favs.v1'] = '["whyte-ridge", "park-hadden-park"]';
+  stored['leashline.favs.v1'] = '["whyte-ridge", "hadden-park"]';
   byId.search.value = '';
   byId.search.fire('input');
   windowListeners.pageshow({ persisted: true });
