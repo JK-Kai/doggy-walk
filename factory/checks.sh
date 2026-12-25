@@ -19,55 +19,125 @@ while IFS= read -r f; do
 done < <(files '*.json')
 
 # ---------------------------------------------------------------------------
-step "data/parks.json matches the schema (plan.md §5.1)"
-if [ -f data/parks.json ]; then
-  python3 - data/parks.json <<'PY' || fail=1
-import json, re, sys
-d = json.load(open(sys.argv[1]))
+step "City data matches the schema (plan.md §5.1, §13.3)"
+if [ -f data/cities.json ]; then
+  python3 - <<'PY' || fail=1
+import json, os, re, sys
 errs = []
-if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d.get("updated", ""))):
-    errs.append("'updated' must be a YYYY-MM-DD date")
-if not d.get("source"):
-    errs.append("'source' is missing")
-places = d.get("places")
-if not isinstance(places, list) or not places:
-    errs.append("'places' must be a non-empty list")
-    places = []
-seen = set()
-counts = {"off": 0, "rink": 0, "on": 0}
-for i, p in enumerate(places):
-    pid = p.get("id", "")
-    where = "place %d (%s)" % (i, pid or "no id")
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", pid):
-        errs.append("%s: id must be a lowercase slug" % where)
-    if pid in seen:
-        errs.append("%s: duplicate id" % where)
-    seen.add(pid)
-    if not p.get("name"):
-        errs.append("%s: name is missing" % where)
-    t = p.get("type")
-    if t not in counts:
-        errs.append("%s: type must be off, rink or on" % where)
-    else:
-        counts[t] += 1
-    lat, lon = p.get("lat"), p.get("lon")
-    if not (isinstance(lat, (int, float)) and isinstance(lon, (int, float))
-            and 49.60 <= lat <= 50.10 and -97.50 <= lon <= -96.80):
-        errs.append("%s: lat/lon missing or outside the Winnipeg area" % where)
-    if "fenced" in p and p["fenced"] not in (True, False, "puppy"):
-        errs.append("%s: fenced must be true, false or \"puppy\"" % where)
-    for k in ("lit", "small_dog_area", "verified", "approx"):
-        if k in p and not isinstance(p[k], bool):
-            errs.append("%s: %s must be true or false" % (where, k))
-    if "hectares" in p and not (isinstance(p["hectares"], (int, float)) and p["hectares"] > 0):
-        errs.append("%s: hectares must be a positive number" % where)
+DAY = r"(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])"
+TIME = r"([01]\d|2[0-3]):[0-5]\d"
+
+def matches(pattern, v):
+    return isinstance(v, str) and re.fullmatch(pattern, v) is not None
+
+def number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+def pair(v, ok):
+    return isinstance(v, list) and len(v) == 2 and all(ok(x) for x in v)
+
+def text(v):
+    return isinstance(v, str) and v.strip() != ""
+
+# [{from?, to?, open: [["HH:MM", "HH:MM"], ...]}], with periods in order and not overlapping.
+def hours_ok(v):
+    if not isinstance(v, list) or not v:
+        return False
+    for r in v:
+        if not isinstance(r, dict) or not isinstance(r.get("open"), list):
+            return False
+        if ("from" in r or "to" in r) and not (matches(DAY, r.get("from")) and matches(DAY, r.get("to"))):
+            return False
+        last = "00:00"
+        for o in r["open"]:
+            if not pair(o, lambda x: isinstance(x, str)):
+                return False
+            if not (matches(TIME, o[0]) and matches(TIME + "|24:00", o[1]) and last <= o[0] < o[1]):
+                return False
+            last = o[1]
+    return True
+
+cities = json.load(open("data/cities.json"))
+if not isinstance(cities, list) or not cities:
+    errs.append("data/cities.json: must be a non-empty list")
+    cities = []
+city_ids = set()
+seen = {}
+for n, city in enumerate(cities):
+    cid = city.get("id") if isinstance(city, dict) else None
+    if not matches(r"[a-z0-9]+(-[a-z0-9]+)*", cid):
+        errs.append("data/cities.json: city %d: id must be a lowercase slug" % n)
+        continue
+    if cid in city_ids:
+        errs.append("data/cities.json: duplicate city id %s" % cid)
+        continue
+    city_ids.add(cid)
+    bounds = city.get("bounds")
+    if not pair(bounds, lambda c: pair(c, number)):
+        errs.append("data/cities.json: %s: bounds must be [[west, south], [east, north]]" % cid)
+        continue
+    (west, south), (east, north) = bounds
+    if "default_hours" in city and not hours_ok(city["default_hours"]):
+        errs.append("data/cities.json: %s: default_hours is not valid" % cid)
+    season = city.get("rink_season")
+    if "rink_season" in city and not (isinstance(season, dict)
+            and matches(DAY, season.get("from")) and matches(DAY, season.get("to"))):
+        errs.append("data/cities.json: %s: rink_season needs MM-DD from and to" % cid)
+    path = "data/%s.json" % cid
+    if not os.path.isfile(path):
+        errs.append("%s: missing, but data/cities.json lists %s" % (path, cid))
+        continue
+    d = json.load(open(path))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d.get("updated", ""))):
+        errs.append("%s: 'updated' must be a YYYY-MM-DD date" % path)
+    if not d.get("source"):
+        errs.append("%s: 'source' is missing" % path)
+    places = d.get("places")
+    if not isinstance(places, list) or not places:
+        errs.append("%s: 'places' must be a non-empty list" % path)
+        places = []
+    counts = {"off": 0, "rink": 0, "on": 0}
+    for i, p in enumerate(places):
+        pid = p.get("id", "")
+        where = "%s: place %d (%s)" % (path, i, pid or "no id")
+        if not matches(r"[a-z0-9]+(-[a-z0-9]+)*", pid):
+            errs.append("%s: id must be a lowercase slug" % where)
+        elif pid in seen:
+            errs.append("%s: duplicate id, already in %s" % (where, seen[pid]))
+        else:
+            seen[pid] = path
+        if not p.get("name"):
+            errs.append("%s: name is missing" % where)
+        t = p.get("type")
+        if t not in counts:
+            errs.append("%s: type must be off, rink or on" % where)
+        else:
+            counts[t] += 1
+        lat, lon = p.get("lat"), p.get("lon")
+        if not (number(lat) and number(lon) and south <= lat <= north and west <= lon <= east):
+            errs.append("%s: lat/lon missing or outside the %s bounds" % (where, cid))
+        if "fenced" in p and p["fenced"] not in (True, False, "puppy", "partial"):
+            errs.append("%s: fenced must be true, false, \"puppy\" or \"partial\"" % where)
+        for k in ("lit", "small_dog_area", "verified", "approx"):
+            if k in p and not isinstance(p[k], bool):
+                errs.append("%s: %s must be true or false" % (where, k))
+        if "hectares" in p and not (number(p["hectares"]) and p["hectares"] > 0):
+            errs.append("%s: hectares must be a positive number" % where)
+        if "position_source" in p and p["position_source"] not in ("city", "osm"):
+            errs.append("%s: position_source must be \"city\" or \"osm\"" % where)
+        if "hours" in p and not hours_ok(p["hours"]):
+            errs.append("%s: hours is not valid (plan.md §13.4)" % where)
+        if "restrictions" in p and not isinstance(p["restrictions"], str):
+            errs.append("%s: restrictions must be text" % where)
+        if "closed" in p and not text(p["closed"]):
+            errs.append("%s: closed must give the reason" % where)
+    print("%s: %d off-leash, %d rinks, %d on-leash" % (cid, counts["off"], counts["rink"], counts["on"]))
 for e in errs:
-    print("FAIL: data/parks.json: " + e)
-print("places: %(off)d off-leash, %(rink)d rinks, %(on)d on-leash" % counts)
+    print("FAIL: " + e)
 sys.exit(1 if errs else 0)
 PY
 else
-  echo "skip: no data/parks.json yet"
+  bad "data/cities.json is missing"
 fi
 
 # ---------------------------------------------------------------------------

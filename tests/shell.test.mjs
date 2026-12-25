@@ -27,7 +27,7 @@ test('nav links point at focusable sections; key elements exist', () => {
 });
 
 test('hero stats and place count', () => {
-  for (const s of ['16 off-leash areas', '9 seasonal rinks', '19 on-leash parks']) {
+  for (const s of ['16 off-leash areas', '9 seasonal rinks', '20 on-leash parks']) {
     assert.ok(html.includes(s), s);
   }
   assert.match(html, /<p id="place-count">45 places<\/p>/);
