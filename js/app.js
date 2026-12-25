@@ -1,3 +1,4 @@
+import { pickCity, showCity } from './city.js';
 import { openStatus } from './geo.js';
 import { createList, filterPlaces, normalizeFilters, toggleType, typesShown } from './list.js';
 import { createMap } from './map.js';
@@ -31,6 +32,7 @@ const FAVS_KEY = 'leashline.favs.v1';
 const savedFavs = load(FAVS_KEY, []);
 
 const state = {
+  city: null, // its entry in data/cities.json
   places: [],
   filters: normalizeFilters(load(PREFS_KEY, null)),
   saved: new Set(Array.isArray(savedFavs) ? savedFavs : []),
@@ -45,8 +47,8 @@ const findPlace = (id) => state.places.find((p) => p.id === id);
 function refresh() {
   // Before the data arrives, or if it never does, keep what's on screen.
   if (!state.places.length) return;
-  const visible = filterPlaces(state.places, state.filters, state.saved);
-  list.renderList(visible, state.filters, state.saved);
+  const visible = filterPlaces(state.places, state.filters, state.saved, state.city);
+  list.renderList(visible, state.filters, state.saved, state.city);
   map?.setVisible(visible.map((p) => p.id));
   map?.setTypes(typesShown(state.filters));
 }
@@ -62,7 +64,7 @@ function selectPlace(id, { fly = true } = {}) {
   const previousId = state.selectedId;
   const place = findPlace(id);
   state.selectedId = place ? id : null;
-  if (place) list.showDetail(place, state.saved.has(id));
+  if (place) list.showDetail(place, state.saved.has(id), state.city);
   else if (previousId) list.hideDetail(previousId);
   map?.select(state.selectedId, { fly });
 }
@@ -93,6 +95,7 @@ async function startMap() {
   try {
     map = await createMap({
       container: document.getElementById('map'),
+      center: state.city.center,
       places: state.places,
       onSelect: (id) => selectPlace(id, { fly: false }),
       onTypeToggle: (type) => setFilters(toggleType(state.filters, type)),
@@ -110,12 +113,18 @@ async function startMap() {
 }
 
 // Redraw on the minute only when a status flips, so screen readers aren't interrupted.
-const statusKey = () => state.places.map((p) => openStatus(p)?.label).join();
+const statusKey = () => state.places.map((p) => openStatus(p, state.city)?.label).join();
+
+async function getJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return response.json();
+}
 
 try {
-  const response = await fetch('data/parks.json');
-  if (!response.ok) throw new Error(`parks.json: HTTP ${response.status}`);
-  state.places = (await response.json()).places;
+  state.city = pickCity(await getJson('data/cities.json'), location.search);
+  state.places = (await getJson(`data/${state.city.id}.json`)).places;
+  showCity(state.city, state.places);
   refresh();
   startMap();
   let lastStatus = statusKey();
@@ -123,7 +132,7 @@ try {
     if (statusKey() === lastStatus) return;
     lastStatus = statusKey();
     refresh();
-    if (state.selectedId) list.updateDetailStatus(findPlace(state.selectedId));
+    if (state.selectedId) list.updateDetailStatus(findPlace(state.selectedId), state.city);
   }, 60_000);
 } catch (error) {
   console.error(error);

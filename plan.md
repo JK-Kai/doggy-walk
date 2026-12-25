@@ -50,13 +50,15 @@ leashline/
 │   └── style.css
 ├── js/
 │   ├── app.js          # boot, state, wiring
+│   ├── city.js         # which city to show, and its copy on the page
 │   ├── map.js          # MapLibre setup, markers, style recolour, boundaries layer
 │   ├── list.js         # sidebar cards, filters, search, detail panel
 │   ├── osm.js          # Overpass fetch, polygon stitching, centroid snapping, cache
-│   ├── geo.js          # distance, walk time, open/closed logic (America/Winnipeg time)
+│   ├── geo.js          # distance, walk time, open/closed logic (in the city's time)
 │   └── store.js        # localStorage wrapper (try/catch everywhere)
 ├── data/
-│   └── parks.json      # all places (see §5.1)
+│   ├── cities.json     # one entry per city: time zone, bounds, hours, copy (see §5.1, §13.3)
+│   └── winnipeg.json   # that city's places, one file per city (see §5.1)
 ├── img/
 │   ├── favicon.svg
 │   └── og-image.png    # 1200x630 social preview
@@ -160,7 +162,7 @@ Keep street names readable. Recolouring must never hide labels.
 
 ## 5. Data
 
-### 5.1 `data/parks.json` schema
+### 5.1 `data/<city>.json` schema
 
 ```jsonc
 {
@@ -185,7 +187,30 @@ Keep street names readable. Recolouring must never hide labels.
 }
 ```
 
-Rules for `parks.json`:
+New optional place fields (`hours`, `closed`, `restrictions`, `position_source`, `fenced: "partial"`) are in §13.3 and §13.4.
+
+Each city also has an entry in the `data/cities.json` list:
+
+```jsonc
+{
+  "id": "winnipeg",                          // names the places file: data/winnipeg.json
+  "name": "Winnipeg",
+  "timezone": "America/Winnipeg",
+  "center": [-97.1384, 49.8951],             // [lon, lat], where the map starts
+  "bounds": [[-97.50, 49.60], [-96.80, 50.10]], // [[west, south], [east, north]]
+  "default_hours": [{ "open": [["07:00", "23:00"]] }], // off-leash areas; same shape as "hours" (§13.4)
+  "rink_season": { "from": "04-01", "to": "11-30" },   // rinks without their own hours
+  "copy": { "title": "…", "heading": "…", "disclaimer": "…" }, // plain strings, placed by js/city.js
+  "rules": ["…"],                            // one per rule card, six in all
+  "official_page": { "text": "…", "href": "…" },
+  "sources": [{ "text": "…", "href": "…" }], // href is optional
+  "attribution": [{ "text": "…", "href": "…" }]
+}
+```
+
+`index.html` holds the Winnipeg copy too, so the page reads correctly before the data loads. Change both together; a test compares them.
+
+Rules for the places files:
 - `lat`/`lon` come from the City of Winnipeg open data (Park Asset Inventory, Parks and Open Space, and Addresses for Transcona and The Forks), except Charleswood and Harte Trail, which come from OpenStreetMap. Places with `"approx": true` were placed by hand and are not confirmed. The owner should check each one against the live map once, then mark it with `"verified": true`.
 - Keep `notes` factual. Only include things the City says, or things that are plainly true of the park.
 
@@ -317,10 +342,11 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 - **Distance:** use a Haversine straight line × 1.3 for streets. Walk time is at 5 km/h. If that is over 60 min, show drive time instead (at 40 km/h, plus 3 min).
 
 ### 6.5 Open / closed logic (`geo.js`)
-- Always use **America/Winnipeg** time via `Intl.DateTimeFormat`, never the device's offset.
-- `off`: open from 07:00 to 23:00. The chip reads "Open till 11 pm" or "Opens 7 am".
-- `rink`: in season when the month is 4–11 ("In season"), otherwise "Closed until April". In December, every rink shows closed.
-- `on`: no chip.
+- Always use the **city's** time zone (`timezone` in `data/cities.json`) via `Intl.DateTimeFormat`, never the device's offset.
+- A place with `closed` is never open: "Closed: {reason}". Otherwise its own `hours` come first (§13.4).
+- `off`: the city's `default_hours`. In Winnipeg that is 07:00 to 23:00, so the chip reads "Open till 11 pm" or "Opens 7 am". With no hours for today: "Check posted hours", and not open.
+- `rink`: in season during the city's `rink_season`, April to November in Winnipeg ("In season"), otherwise "Closed until April". In December, every rink shows closed.
+- `on`: no chip, unless the place has its own `hours` or is `closed`.
 - Re-evaluate every 60 s.
 
 ### 6.6 Content sections below the map
@@ -334,7 +360,7 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 
    Link to the City's official page, and mention 311 for questions.
 2. **Seasonal rinks.** A short explainer plus a table of all 9 rinks (name, address, "Directions" link). Use a stacked layout on mobile.
-3. **About the data.** Sources (City of Winnipeg off-leash areas page; 2018 Off-Leash Dog Areas Master Plan for sizes; OpenStreetMap contributors for streets and boundaries; OpenFreeMap for tiles), the "last checked" date from `parks.json`, and a "Spot something wrong?" mailto/issue link.
+3. **About the data.** Sources (City of Winnipeg off-leash areas page; 2018 Off-Leash Dog Areas Master Plan for sizes; OpenStreetMap contributors for streets and boundaries; OpenFreeMap for tiles), the "last checked" date from the city's places file, and a "Spot something wrong?" mailto/issue link.
 4. **Footer:** © OpenStreetMap contributors, OpenFreeMap, and a "Not an official City of Winnipeg site" disclaimer.
 
 ### 6.7 Map controls
@@ -370,13 +396,13 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 ## 10. Build phases (do these in order, and commit after each)
 
 1. **Shell and design system.** Build `index.html`, `style.css` tokens, the header, the hero, the empty map container, and the sections below the map with real copy. Mobile layout and bottom sheet (static for now).
-2. **Data, list and filters.** Write `parks.json` with the seed data from §5.2, then add the cards, tabs, chips, search, sorting, open/closed chips and the detail panel. Everything works without the map.
+2. **Data, list and filters.** Write `data/winnipeg.json` with the seed data from §5.2, then add the cards, tabs, chips, search, sorting, open/closed chips and the detail panel. Everything works without the map.
 3. **Map.** Add MapLibre with OpenFreeMap liberty, the recolour pass (§4.4), sticker markers, select/fly sync between list and map, controls, the legend, and the raster fallback.
    **Phase 3b. Cities (next, before phase 4).** Make the site work for more than one city, then add Vancouver and Toronto. See §13. It comes before phases 4 to 6 so that distances, boundaries, deep links and SEO are built once, for every city.
 4. **Location.** Near me, Set my spot, distance sorting, and Directions links with origin.
 5. **OSM boundaries and snapping.** Write `osm.js`, the cache, the boundary layers, the `approx` flag, and the snapshot script.
 6. **Polish.** Bottom-sheet drag with snap points, deep links, Share, favourites, the reduced-motion pass, accessibility pass, SEO tags, OG image, favicon.
-7. **Docs.** README covering a local run (`npx serve .`), deploys to GitHub Pages and Azure Static Web Apps (with a sample `staticwebapp.config.json`), how to edit `parks.json`, and how to refresh the OSM snapshot.
+7. **Docs.** README covering a local run (`npx serve .`), deploys to GitHub Pages and Azure Static Web Apps (with a sample `staticwebapp.config.json`), how to edit `data/winnipeg.json`, and how to refresh the OSM snapshot.
 
 ## 11. Definition of done
 - [ ] Streets, paths, water and park shapes show from OpenStreetMap at every zoom level from 10 to 18.

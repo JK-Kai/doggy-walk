@@ -1,5 +1,5 @@
 // Places panel: filters, search, cards and the detail view. Knows nothing about the map.
-import { openStatus } from './geo.js';
+import { leashRule, openStatus } from './geo.js';
 
 export const DEFAULT_FILTERS = {
   tab: 'all', rinks: true, fenced: false, big: false, smallDog: false, openNow: false,
@@ -21,9 +21,9 @@ export function toggleType(filters, type) {
 
 const TYPE_ORDER = ['off', 'rink', 'on'];
 const TYPES = {
-  off: { letter: 'O', label: 'Off-leash area', rule: 'Off-leash 7 am–11 pm' },
-  rink: { letter: 'R', label: 'Seasonal rink', rule: 'Off-leash April–November' },
-  on: { letter: 'L', label: 'On-leash park', rule: 'Leash required' },
+  off: { letter: 'O', label: 'Off-leash area' },
+  rink: { letter: 'R', label: 'Seasonal rink' },
+  on: { letter: 'L', label: 'On-leash park' },
 };
 
 // Saved filters may be old or damaged: keep only values of the expected kind.
@@ -39,7 +39,7 @@ export function normalizeFilters(raw) {
 // Ignores case, accents and punctuation, so "kings" and a phone's curly "King’s" both match.
 const fold = (text) => text.normalize('NFD').replace(/[\p{M}'’.]/gu, '').toLowerCase();
 
-export function filterPlaces(places, filters, savedIds, now = new Date()) {
+export function filterPlaces(places, filters, savedIds, city, now = new Date()) {
   const words = fold(filters.search).split(/\s+/).filter(Boolean);
   return places.filter((p) => {
     if (filters.tab === 'off' && p.type === 'on') return false;
@@ -48,7 +48,7 @@ export function filterPlaces(places, filters, savedIds, now = new Date()) {
     if (filters.fenced && p.fenced !== true) return false;
     if (filters.big && !(p.hectares >= 4)) return false;
     if (filters.smallDog && !p.small_dog_area) return false;
-    if (filters.openNow && !openStatus(p, now)?.open) return false;
+    if (filters.openNow && !openStatus(p, city, now)?.open) return false;
     if (filters.saved && !savedIds.has(p.id)) return false;
     const text = fold([p.name, p.address, p.area].filter(Boolean).join(' '));
     return words.every((w) => text.includes(w));
@@ -65,7 +65,7 @@ export function directionsUrl(place) {
   return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}&travelmode=walking`;
 }
 
-function el(tag, props = {}, ...children) {
+export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
     if (key in node) node[key] = value;
@@ -75,8 +75,8 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-function chips(place, isSaved) {
-  const status = openStatus(place);
+function chips(place, isSaved, city) {
+  const status = openStatus(place, city);
   const chip = (text, extra = '') => el('span', { className: `tag ${extra}` }, text);
   return el('span', { className: 'tags' },
     status && chip(status.label, status.open ? 'tag-good' : 'tag-warn'),
@@ -124,7 +124,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
   const focusCard = (id) => (list.querySelector(`[data-key="${CSS.escape(id)}"]`)
     ?? list.querySelector('button'))?.focus();
 
-  function renderList(visible, filters, savedIds) {
+  function renderList(visible, filters, savedIds, city) {
     const focusedId = list.contains(document.activeElement) && document.activeElement.dataset.key;
     if (search.value !== filters.search) search.value = filters.search;
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === filters.tab)));
@@ -136,7 +136,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
         el('span', { className: 'card-text' },
           el('span', { className: 'card-name' }, p.name),
           el('span', { className: 'card-meta' }, `${TYPES[p.type].label} · ${p.area ?? p.address}`),
-          chips(p, savedIds.has(p.id)))))));
+          chips(p, savedIds.has(p.id), city))))));
     if (!visible.length) {
       const clear = el('button', { type: 'button', className: 'btn btn-primary' }, 'Clear filters');
       clear.addEventListener('click', () => {
@@ -149,7 +149,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
     if (focusedId) focusCard(focusedId);
   }
 
-  function renderDetail(place, isSaved) {
+  function renderDetail(place, isSaved, city) {
     const back = el('button', { type: 'button', className: 'btn btn-back' }, '← All places');
     back.addEventListener('click', () => onSelect(null));
 
@@ -167,9 +167,9 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
           el('p', { className: 'card-meta' }, TYPES[place.type].label))),
       el('p', {}, [place.address, !place.address.includes(place.area) && place.area]
         .filter(Boolean).join(' · ')),
-      chips(place, false),
+      chips(place, false, city),
       el('dl', { className: 'tiles' },
-        tile('Leash rule', TYPES[place.type].rule), tile('Size', sizeText(place))),
+        tile('Leash rule', leashRule(place, city)), tile('Size', sizeText(place))),
       place.notes && el('p', {}, place.notes),
       place.type !== 'on' && el('p', { className: 'reminder' },
         'Leash on outside the posted boundary. Keep a leash in hand inside it.'),
@@ -185,8 +185,8 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
   return {
     renderList,
     // Swaps the panel between the list and one place, and moves focus with it.
-    showDetail(place, isSaved) {
-      renderDetail(place, isSaved);
+    showDetail(place, isSaved, city) {
+      renderDetail(place, isSaved, city);
       browse.hidden = true;
       detail.hidden = false;
       const heading = detail.querySelector('h2');
@@ -200,8 +200,11 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       browse.hidden = false;
       focusCard(previousId);
     },
-    updateDetailStatus(place) {
-      detail.querySelector('.tags')?.replaceWith(chips(place, false));
+    updateDetailStatus(place, city) {
+      detail.querySelector('.tags')?.replaceWith(chips(place, false, city));
+      // Seasonal hours can change overnight. Leave the tile alone otherwise, so it isn't read out again.
+      const rule = detail.querySelector('dd');
+      if (rule && rule.textContent !== leashRule(place, city)) rule.textContent = leashRule(place, city);
     },
     showError() {
       $('place-count').textContent = '';

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "winnipeg",
+    "name": "Winnipeg",
+    "timezone": "America/Winnipeg",
+    "center": [-97.1384, 49.8951],
+    "bounds": [[-97.50, 49.60], [-96.80, 50.10]],
+    "default_hours": [{ "open": [["07:00", "23:00"]] }],
+    "rink_season": { "from": "04-01", "to": "11-30" },
+    "copy": {
+      "title": "Leashline: Winnipeg off-leash dog parks & dog walks map",
+      "description": "A map of every place to walk a dog in Winnipeg: 16 off-leash areas, 9 seasonal rinks and 19 on-leash parks.",
+      "heading": "Every place to walk your dog in Winnipeg",
+      "hero": "Off-leash areas, seasonal rinks and on-leash parks, all on one map.",
+      "help": "Questions? Call 311.",
+      "legal": "Dogs may be off-leash only on the owner's property, on private property with permission, or in a City off-leash area. Elsewhere, Animal Services can issue a fine.",
+      "rinks": "Run by the community centre inside the outdoor hockey rink when there is no ice. Open April through November. Call the centre for hours, closures and private bookings.",
+      "disclaimer": "Not an official City of Winnipeg site."
+    },
+    "rules": [
+      "Off-leash only in designated areas. Elsewhere, leash on or you can be fined.",
+      "Stay present and keep your dog in view; it must respond to voice control.",
+      "Leash in hand at all times, even off-leash.",
+      "No aggressive dogs, and no females in heat.",
+      "Pick up all poop, and fill any holes your dog digs.",
+      "Hours are 7 am–11 pm unless posted. Areas are unlit and unfenced unless noted."
+    ],
+    "official_page": {
+      "text": "City of Winnipeg off-leash areas page",
+      "href": "https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm"
+    },
+    "sources": [
+      {
+        "text": "City of Winnipeg off-leash areas page",
+        "href": "https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm"
+      },
+      { "text": "2018 Off-Leash Dog Areas Master Plan, for sizes" },
+      { "text": "OpenStreetMap contributors, for streets and boundaries" },
+      { "text": "OpenFreeMap, for map tiles" }
+    ],
+    "attribution": [
+      { "text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright" },
+      { "text": "OpenFreeMap", "href": "https://openfreemap.org/" }
+    ]
+  }
+]

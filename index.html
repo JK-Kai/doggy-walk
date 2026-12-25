@@ -38,8 +38,8 @@
   <main>
     <section class="hero">
       <div class="hero-text">
-        <h1>Every place to walk your dog in Winnipeg</h1>
-        <p class="hero-copy">Off-leash areas, seasonal rinks and on-leash parks, all on one map.</p>
+        <h1 data-copy="heading">Every place to walk your dog in Winnipeg</h1>
+        <p class="hero-copy" data-copy="hero">Off-leash areas, seasonal rinks and on-leash parks, all on one map.</p>
         <ul class="stats">
           <li class="sticker">16 off-leash areas</li>
           <li class="sticker">9 seasonal rinks</li>
@@ -88,15 +88,15 @@
           <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20h28l-3 22H13z"/><path d="M8 20h32M19 20v-6h10v6"/></svg><p>Pick up all poop, and fill any holes your dog digs.</p></li>
           <li class="rule-card"><svg class="rule-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/></svg><p>Hours are 7 am–11 pm unless posted. Areas are unlit and unfenced unless noted.</p></li>
       </ul>
-      <p>Read the <a href="https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm">City of Winnipeg off-leash areas page</a>. Questions? Call 311.</p>
-      <p>Dogs may be off-leash only on the owner's property, on private property with permission, or in a City off-leash area. Elsewhere, Animal Services can issue a fine.</p>
+      <p>Read the <a id="official-page" href="https://legacy.winnipeg.ca/publicworks/parks/off-leash-dog-areas-locations.stm">City of Winnipeg off-leash areas page</a>. <span data-copy="help">Questions? Call 311.</span></p>
+      <p data-copy="legal">Dogs may be off-leash only on the owner's property, on private property with permission, or in a City off-leash area. Elsewhere, Animal Services can issue a fine.</p>
     </section>
 
     <svg class="paw-divider" viewBox="0 0 320 32" aria-hidden="true" focusable="false"><defs><symbol id="p2" viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="14" cy="28" rx="7" ry="9"/><ellipse cx="26" cy="15" rx="7" ry="9"/><ellipse cx="42" cy="15" rx="7" ry="9"/><ellipse cx="54" cy="28" rx="7" ry="9"/><path d="M32 30c-9 0-18 10-18 19 0 6 5 9 10 8 3-1 5-2 8-2s5 1 8 2c5 1 10-2 10-8 0-9-9-19-18-19z"/></g></symbol></defs><use href="#p2" x="6" y="0" width="28" height="28"/><use href="#p2" x="58" y="4" width="28" height="28"/><use href="#p2" x="110" y="0" width="28" height="28"/><use href="#p2" x="162" y="4" width="28" height="28"/><use href="#p2" x="214" y="0" width="28" height="28"/><use href="#p2" x="266" y="4" width="28" height="28"/><use href="#p2" x="318" y="0" width="28" height="28"/></svg>
 
     <section id="rinks" class="content" tabindex="-1">
       <h2>Seasonal rinks</h2>
-      <p>Run by the community centre inside the outdoor hockey rink when there is no ice. Open April through November. Call the centre for hours, closures and private bookings.</p>
+      <p data-copy="rinks">Run by the community centre inside the outdoor hockey rink when there is no ice. Open April through November. Call the centre for hours, closures and private bookings.</p>
       <table class="rink-table">
         <caption>Seasonal off-leash rinks</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Address</th></tr></thead>
@@ -129,8 +129,8 @@
   </main>
 
   <footer class="site-footer">
-    <p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a></p>
-    <p>Not an official City of Winnipeg site.</p>
+    <p id="attribution"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a></p>
+    <p data-copy="disclaimer">Not an official City of Winnipeg site.</p>
   </footer>
 </body>
 </html>
