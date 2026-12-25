@@ -1,6 +1,6 @@
 import { pickCity, showCity } from './city.js';
 import { openStatus } from './geo.js';
-import { createList, filterPlaces, normalizeFilters, toggleType, typesShown } from './list.js';
+import { createList, el, filterPlaces, filtersFor, normalizeFilters, toggleType, typesShown } from './list.js';
 import { createMap } from './map.js';
 import { load, save } from './store.js';
 
@@ -29,13 +29,17 @@ if (toggle) {
 // Places: this file owns the state; list.js draws it.
 const PREFS_KEY = 'leashline.prefs.v1';
 const FAVS_KEY = 'leashline.favs.v1';
-const savedFavs = load(FAVS_KEY, []);
+const CITY_KEY = 'leashline.city.v1';
+const loadFavs = (fallback) => {
+  const favs = load(FAVS_KEY, fallback);
+  return new Set(Array.isArray(favs) ? favs : []);
+};
 
 const state = {
   city: null, // its entry in data/cities.json
   places: [],
   filters: normalizeFilters(load(PREFS_KEY, null)),
-  saved: new Set(Array.isArray(savedFavs) ? savedFavs : []),
+  saved: loadFavs([]),
   selectedId: null,
 };
 
@@ -47,10 +51,11 @@ const findPlace = (id) => state.places.find((p) => p.id === id);
 function refresh() {
   // Before the data arrives, or if it never does, keep what's on screen.
   if (!state.places.length) return;
-  const visible = filterPlaces(state.places, state.filters, state.saved, state.city);
-  list.renderList(visible, state.filters, state.saved, state.city);
+  const filters = filtersFor(state.places, state.filters);
+  const visible = filterPlaces(state.places, filters, state.saved, state.city);
+  list.renderList(visible, filters, state.saved, state.city);
   map?.setVisible(visible.map((p) => p.id));
-  map?.setTypes(typesShown(state.filters));
+  map?.setTypes(typesShown(filters));
 }
 
 function setFilters(patch) {
@@ -115,6 +120,31 @@ async function startMap() {
 // Redraw on the minute only when a status flips, so screen readers aren't interrupted.
 const statusKey = () => state.places.map((p) => openStatus(p, state.city)?.label).join();
 
+// Changing city loads the page again at its own address, so Back returns to the previous one.
+function startPicker(cities) {
+  const picker = document.getElementById('city');
+  picker.replaceChildren(...cities.map((c) => el('option', { value: c.id }, c.name)));
+  picker.value = state.city.id;
+  picker.addEventListener('change', () => {
+    save(CITY_KEY, picker.value);
+    save(PREFS_KEY, { ...state.filters, search: '' });
+    const url = new URL(location.href);
+    // Name this city first: Back to an address without one would open the city just saved.
+    url.searchParams.set('city', state.city.id);
+    history.replaceState(history.state, '', url);
+    url.searchParams.set('city', picker.value);
+    url.hash = '';
+    location.assign(url);
+  });
+  window.addEventListener('pageshow', (e) => {
+    picker.value = state.city.id;
+    if (!e.persisted) return;
+    // Back can restore this page as it was left. Pick up places saved in the other city since.
+    state.saved = loadFavs([...state.saved]);
+    refresh();
+  });
+}
+
 async function getJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
@@ -122,7 +152,9 @@ async function getJson(path) {
 }
 
 try {
-  state.city = pickCity(await getJson('data/cities.json'), location.search);
+  const cities = await getJson('data/cities.json');
+  state.city = pickCity(cities, location.search, load(CITY_KEY, null));
+  startPicker(cities);
   state.places = (await getJson(`data/${state.city.id}.json`)).places;
   showCity(state.city, state.places);
   refresh();

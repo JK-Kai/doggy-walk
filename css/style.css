@@ -82,6 +82,11 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
 .brand-name { font: 700 1.5rem/1 var(--font-display); }
 .header-actions { display: flex; gap: 6px; align-items: center; }
 .header-actions .btn { padding: 0 14px; }
+#city {
+  min-height: 44px; padding: 0 8px;
+  font: 800 16px/1 var(--font-body); color: var(--ink);
+  background: var(--paper); border: 3px solid var(--line); border-radius: 999px; cursor: pointer;
+}
 .near-icon { width: 22px; height: 22px; flex: none; }
 .near-label { display: none; }
 #near-me { padding: 0; width: 44px; }
@@ -254,6 +259,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
   font: 800 0.8125rem/1 var(--font-body); color: var(--ink);
   --pin: var(--coral); --size: 28px;
 }
+span.legend-item { margin: auto; cursor: default; } /* the only type in this city */
 .legend-item.pin-rink { --pin: var(--grape); }
 .legend-item.pin-on { --pin: var(--leaf); }
 .legend-item[aria-pressed="false"] { text-decoration: line-through; }
@@ -322,6 +328,11 @@ h1, h2 { font-family: var(--font-display); margin: 0; }
   #near-me { width: auto; padding: 0 14px; gap: 8px; }
   .near-label { display: inline; }
   .rule-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Phones: the paw stands for the name, to make room for the city picker */
+@media (max-width: 479px) {
+  .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 
 /* Phone on its side: a shorter map, with the legend beside the controls instead of below them */

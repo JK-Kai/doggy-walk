@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_FILTERS, toggleType, typesShown } from '../js/list.js';
-import { FALLBACK_STYLE, boundsOf, layerColour, pinTilt, recolour } from '../js/map.js';
+import { FALLBACK_STYLE, boundsOf, createLegend, layerColour, pinTilt, recolour } from '../js/map.js';
 
 const { places } = JSON.parse(readFileSync(new URL('../data/winnipeg.json', import.meta.url), 'utf8'));
 
@@ -76,4 +76,17 @@ test('the legend shows and hides types through the list filters', () => {
   assert.deepEqual(typesShown(press(all, 'on')), { off: true, rink: true, on: false });
   assert.deepEqual(typesShown(press(all, 'off')), { off: false, rink: false, on: true });
   assert.deepEqual(typesShown(press(press(all, 'off'), 'rink')), { off: true, rink: true, on: true });
+});
+
+test('the legend lists only the types a city has', () => {
+  const node = () => ({ dataset: {}, style: {}, setAttribute() {}, append() {}, addEventListener() {} });
+  globalThis.document = { createElement: node, createElementNS: node };
+  try {
+    assert.deepEqual(Object.keys(createLegend(places, () => {}).buttons), ['off', 'rink', 'on']);
+    assert.deepEqual(Object.keys(createLegend([{ type: 'off' }, { type: 'on' }], () => {}).buttons), ['off', 'on']);
+    // One type is a plain key: there is nothing to switch between.
+    assert.deepEqual(createLegend([{ type: 'off' }], () => {}).buttons, {});
+  } finally {
+    delete globalThis.document;
+  }
 });
