@@ -24,7 +24,7 @@ Reject:
 - Work that isn't a change to this repo.
 
 Ask the author (NEEDS-INFO) before:
-- Adding, removing or renaming a place in `data/parks.json`, or changing a place's facts
+- Adding, removing or renaming a place in a city file (such as `data/winnipeg.json`), or changing a place's facts
   (hours, fencing, size, notes), unless the issue cites the City of Winnipeg page, the 2018
   Off-Leash Dog Areas Master Plan, or, for Vancouver and Toronto, a source allowed by
   `plan.md` §13.2.
@@ -36,7 +36,8 @@ isn't in the repo yet is NEEDS-INFO: say which phase is missing.
 
 ## Approve: always escalate to a person
 
-- Any change to place facts in `data/parks.json` (coordinates, hours, fencing, size, notes)
+- Any change to place facts in a city file, such as `data/winnipeg.json`, or in `data/cities.json`
+  (coordinates, hours, fencing, size, notes, rules, sources)
   or to the "Facts to keep correct" copy (`plan.md` §12): the City's rules must be right.
 - Setting `"verified": true` on a place. Only the owner verifies a pin against the live map.
 - A new third-party script, stylesheet, font, tile source, CDN or API endpoint, or a change to
