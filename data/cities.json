@@ -42,5 +42,54 @@
       { "text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright" },
       { "text": "OpenFreeMap", "href": "https://openfreemap.org/" }
     ]
+  },
+  {
+    "id": "vancouver",
+    "name": "Vancouver",
+    "timezone": "America/Vancouver",
+    "center": [-123.1207, 49.2500],
+    "bounds": [[-123.24, 49.19], [-123.02, 49.32]],
+    "copy": {
+      "title": "Leashline: Vancouver off-leash dog parks map",
+      "description": "A map of 47 off-leash dog areas in 42 Vancouver parks, with the hours, fencing and restrictions of each one.",
+      "heading": "Every off-leash area in Vancouver",
+      "hero": "47 off-leash areas in 42 parks, each with its own hours, all on one map.",
+      "help": "Check it before you go: hours and closures can change.",
+      "legal": "Dogs may be off-leash only in the City's designated areas. Fines are $250 to $10,000.",
+      "rinks": "No seasonal rinks are listed for Vancouver.",
+      "disclaimer": "Not an official City of Vancouver site."
+    },
+    "rules": [
+      "Off-leash only in designated areas, and dogs only on beaches with an off-leash area. Fines are $250 to $10,000.",
+      "Your dog needs a valid licence. At most 3 dogs per handler.",
+      "Leash on, no longer than 2.5 m, when entering and leaving.",
+      "No digging or persistent barking.",
+      "Pick up your dog's waste.",
+      "Hours differ by park, and some change with the season. Check each park before you go."
+    ],
+    "official_page": {
+      "text": "City of Vancouver dog off-leash areas page",
+      "href": "https://vancouver.ca/parks-recreation-culture/dog-off-leash-areas.aspx"
+    },
+    "sources": [
+      {
+        "text": "City of Vancouver dog off-leash areas page, for hours, fencing and restrictions",
+        "href": "https://vancouver.ca/parks-recreation-culture/dog-off-leash-areas.aspx"
+      },
+      {
+        "text": "City of Vancouver open data, for pin positions",
+        "href": "https://opendata.vancouver.ca/explore/dataset/dog-off-leash-parks/"
+      },
+      { "text": "OpenStreetMap contributors, for streets and boundaries" },
+      { "text": "OpenFreeMap, for map tiles" }
+    ],
+    "attribution": [
+      { "text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright" },
+      { "text": "OpenFreeMap", "href": "https://openfreemap.org/" },
+      {
+        "text": "Contains information licensed under the Open Government Licence – Vancouver.",
+        "href": "https://opendata.vancouver.ca/pages/licence/"
+      }
+    ]
   }
 ]

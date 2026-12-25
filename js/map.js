@@ -115,12 +115,19 @@ function createPin(place, onSelect) {
   return pin;
 }
 
-function createLegend(onTypeToggle) {
+export function createLegend(places, onTypeToggle) {
+  const types = Object.entries(TYPES).filter(([type]) => places.some((p) => p.type === type));
   const legend = el('div', 'map-legend');
   legend.setAttribute('role', 'group');
-  legend.setAttribute('aria-label', 'Show or hide place types');
+  legend.setAttribute('aria-label', types.length > 1 ? 'Show or hide place types' : 'Map key');
   const buttons = {};
-  for (const [type, { label }] of Object.entries(TYPES)) {
+  for (const [type, { label }] of types) {
+    if (types.length === 1) { // nothing to switch between, so not a button
+      const item = el('span', `legend-item pin-${type}`);
+      item.append(sticker(type), el('span', '', label));
+      legend.append(item);
+      break;
+    }
     const button = el('button', `legend-item pin-${type}`);
     button.type = 'button';
     button.setAttribute('aria-pressed', 'true');
@@ -179,7 +186,7 @@ export async function createMap({ container, center, places, onSelect, onTypeTog
   });
 
   // Before the pins in the page, so Tab reaches the controls and legend without passing every pin.
-  const { legend, buttons } = createLegend(onTypeToggle);
+  const { legend, buttons } = createLegend(places, onTypeToggle);
   container.prepend(container.querySelector('.maplibregl-control-container'), legend);
 
   // Room for the controls, and for the legend: along the bottom, or at the left on a sideways phone.

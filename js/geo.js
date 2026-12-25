@@ -64,6 +64,7 @@ export function openStatus(place, city, now = new Date()) {
 /** The "Leash rule" tile, from the same hours as openStatus. */
 export function leashRule(place, city, now = new Date()) {
   if (place.type === 'on') return 'Leash required';
+  if (place.closed) return 'Closed for now';
   const hours = hoursFor(place, city);
   if (!hours && place.type === 'rink' && city.rink_season) {
     const { from, to } = city.rink_season;

@@ -6,6 +6,20 @@ export const DEFAULT_FILTERS = {
   saved: false, search: '',
 };
 
+/** Which of the type and size filters a city's places can use. The page hides the others. */
+export function controlsFor(places) {
+  const has = (type) => places.some((p) => p.type === type);
+  return {
+    tab: has('on') && (has('off') || has('rink')), rinks: has('rink'), big: places.some((p) => p.hectares),
+  };
+}
+
+/** The filters without those this city hides, which could otherwise empty its list. */
+export function filtersFor(places, filters) {
+  const hidden = Object.entries(controlsFor(places)).filter(([, shown]) => !shown);
+  return { ...filters, ...Object.fromEntries(hidden.map(([key]) => [key, DEFAULT_FILTERS[key]])) };
+}
+
 /** Which place types the tab and the rinks chip let through, for the map legend. */
 export function typesShown({ tab, rinks }) {
   return { off: tab !== 'on', rink: tab !== 'on' && rinks, on: tab !== 'off' };
@@ -81,6 +95,7 @@ function chips(place, isSaved, city) {
   return el('span', { className: 'tags' },
     status && chip(status.label, status.open ? 'tag-good' : 'tag-warn'),
     place.fenced === true && chip('Fenced'),
+    place.fenced === 'partial' && chip('Partly fenced'),
     place.fenced === 'puppy' && chip('Puppy pen'),
     place.lit && chip('Lit'),
     place.hectares && chip(`${place.hectares} ha`),
@@ -94,6 +109,7 @@ const badge = (place) => el('span', { className: `badge badge-${place.type}`, 'a
 function sizeText(place) {
   if (place.hectares) return `${place.hectares} ha`;
   if (place.fenced === true) return 'Fenced';
+  if (place.fenced === 'partial') return 'Partly fenced';
   return place.fenced === false ? 'Open, no fence' : 'Not listed';
 }
 
@@ -170,6 +186,7 @@ export function createList({ onFilters, onSelect, onToggleSave }) {
       chips(place, false, city),
       el('dl', { className: 'tiles' },
         tile('Leash rule', leashRule(place, city)), tile('Size', sizeText(place))),
+      place.restrictions && el('p', {}, el('strong', {}, 'Restrictions: '), place.restrictions),
       place.notes && el('p', {}, place.notes),
       place.type !== 'on' && el('p', { className: 'reminder' },
         'Leash on outside the posted boundary. Keep a leash in hand inside it.'),

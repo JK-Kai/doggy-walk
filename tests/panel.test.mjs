@@ -12,6 +12,7 @@ class Node {
     this.attrs[k] = v;
     if (k.startsWith('data-')) this.dataset[k.slice(5)] = v;
   }
+  toggleAttribute(k, on) { this[k] = on; }
   getAttribute(k) { return this.attrs[k]; }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
@@ -43,7 +44,8 @@ globalThis.matchMedia = () => ({ matches: phone });
 const { createList } = await import('../js/list.js');
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const { places } = JSON.parse(read('data/winnipeg.json'));
-const [winnipeg] = JSON.parse(read('data/cities.json'));
+const [winnipeg, vancouver] = JSON.parse(read('data/cities.json'));
+const vancouverPlaces = JSON.parse(read('data/vancouver.json')).places;
 const place = (id) => places.find((p) => p.id === id);
 const filters = { tab: 'all', search: '' };
 const setup = () => {
@@ -100,10 +102,36 @@ test('the leash rule tile shows the hours, season or leash rule', () => {
   assert.equal(rule({ ...place('kings'), hours: [] }), 'Off-leash, check posted hours');
 });
 
-// Runs app.js afresh at an address, with the real data files.
-async function loadPage(search) {
+test('the detail shows restrictions, partial fencing and a closure', () => {
+  const { list } = setup();
+  byId['place-detail'].querySelector = () => new Node('h2');
+  const shown = (id) => {
+    list.showDetail(vancouverPlaces.find((p) => p.id === id), false, vancouver);
+    return byId['place-detail'];
+  };
+  const charleson = shown('charleson-park-grass');
+  assert.match(charleson.text, /Restrictions: No dogs within 5 m of the playground\. .*duck pond/);
+  assert.deepEqual(charleson.all().filter((n) => n.text === 'Partly fenced').map((n) => n.tag), ['span', 'dd']);
+  assert.match(charleson.text, /Approximate location/);
+  const natBailey = shown('nat-bailey-stadium').text;
+  assert.match(natBailey, /Closed: nearby construction/);
+  assert.doesNotMatch(natBailey, /Off-leash 6 am/);
+});
+
+const HIDEABLE = ['.tabs', '[data-filter="big"]',
+  '#rinks, #rinks + .paw-divider, #site-nav a[href="#rinks"], [data-filter="rinks"]'];
+let pageCount = 0;
+
+// Runs app.js afresh at an address, with the real data files and what the browser has stored.
+async function loadPage(search, stored = {}) {
   setup();
   const nodes = {};
+  const windowListeners = {};
+  const visits = []; // [how, address] for each history change
+  globalThis.window = { addEventListener: (type, fn) => { windowListeners[type] = fn; } };
+  globalThis.history = { state: null, replaceState: (state, title, url) => visits.push(['replace', String(url)]) };
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: (key) => stored[key] ?? null, setItem: (key, value) => { stored[key] = value; } } });
   const { fetch, setInterval } = globalThis;
   const { querySelector, querySelectorAll } = document;
   const copyNodes = [...read('index.html').matchAll(/data-copy="(\w+)"/g)].map(([, key]) => {
@@ -115,21 +143,23 @@ async function loadPage(search) {
   const fetched = [];
   document.querySelector = (selector) => (nodes[selector] ??= new Node());
   document.querySelectorAll = (selector) => (
-    { '[data-copy]': copyNodes, '.rule-card p': ruleNodes }[selector] ?? []);
-  globalThis.location = { search };
+    { '[data-copy]': copyNodes, '.rule-card p': ruleNodes }[selector]
+    ?? (HIDEABLE.includes(selector) ? [nodes[selector] ??= new Node()] : []));
+  globalThis.location = {
+    search, href: `https://example.test/${search}#rules`, assign: (url) => visits.push(['assign', String(url)]),
+  };
   globalThis.setInterval = () => {};
   globalThis.fetch = async (path) => {
     fetched.push(path);
     return { ok: true, json: async () => JSON.parse(read(path)) };
   };
   try {
-    await import(`../js/app.js?page=${encodeURIComponent(search)}`);
+    await import(`../js/app.js?page=${pageCount += 1}`);
   } finally {
     Object.assign(document, { querySelector, querySelectorAll });
     Object.assign(globalThis, { fetch, setInterval });
-    delete globalThis.location;
   }
-  return { nodes, copyNodes, ruleNodes, fetched };
+  return { nodes, copyNodes, ruleNodes, fetched, stored, visits, windowListeners };
 }
 
 test('every address without a known city loads Winnipeg, and never a path from the address', async () => {
@@ -154,6 +184,65 @@ test('the page gets its copy from the city, and its counts and rinks from the pl
   const rinks = nodes['.rink-table tbody'].children.map((row) => row.children.map((cell) => cell.text));
   assert.equal(rinks.length, 9);
   assert.deepEqual(rinks[0], ['Bronx Park CC', '720 Henderson Hwy']);
+});
+
+test('the address picks the city, then the last city chosen, then Winnipeg', async () => {
+  const city = async (search, last) => (
+    await loadPage(search, last && { 'leashline.city.v1': JSON.stringify(last) })).fetched[1];
+  assert.equal(await city('?city=vancouver'), 'data/vancouver.json');
+  assert.equal(await city('', 'vancouver'), 'data/vancouver.json');
+  assert.equal(await city('?city=winnipeg', 'vancouver'), 'data/winnipeg.json');
+  assert.equal(await city('?city=nowhere', 'vancouver'), 'data/winnipeg.json');
+  assert.equal(await city('', 'nowhere'), 'data/winnipeg.json');
+});
+
+test('Vancouver shows its own copy and hides what it has no places for; Winnipeg hides nothing', async () => {
+  const { nodes, copyNodes, ruleNodes } = await loadPage('?city=vancouver');
+  assert.equal(document.title, vancouver.copy.title);
+  for (const node of copyNodes) assert.equal(node.text, vancouver.copy[node.dataset.copy]);
+  assert.deepEqual(ruleNodes.map((n) => n.text), vancouver.rules);
+  assert.match(nodes['#attribution'].text, /Open Government Licence – Vancouver/);
+  assert.deepEqual(nodes['.stats'].children.map((n) => n.text), ['47 off-leash areas']);
+  assert.equal(byId['place-list'].children.length, 47);
+  assert.deepEqual(HIDEABLE.map((s) => nodes[s].hidden), [true, true, true]);
+  const home = (await loadPage('')).nodes;
+  assert.deepEqual(HIDEABLE.map((s) => home[s].hidden), [false, false, false]);
+});
+
+test('saved filters that Vancouver hides do not empty its list, and are kept for Winnipeg', async () => {
+  const saved = { tab: 'on', rinks: false, big: true };
+  const { stored } = await loadPage('?city=vancouver', { 'leashline.prefs.v1': JSON.stringify(saved) });
+  assert.equal(byId['place-list'].children.length, 47);
+  byId.search.value = 'hadden';
+  byId.search.fire('input');
+  assert.equal(byId['place-list'].children.length, 1);
+  assert.equal(JSON.parse(stored['leashline.prefs.v1']).tab, 'on');
+});
+
+test('changing city names the old one in history, opens the new one, and clears only the search', async () => {
+  const prefs = { fenced: true, search: 'kil' };
+  const { stored, visits, windowListeners } = await loadPage('', { 'leashline.prefs.v1': JSON.stringify(prefs) });
+  assert.deepEqual(byId.city.children.map((o) => [o.value, o.text]),
+    [['winnipeg', 'Winnipeg'], ['vancouver', 'Vancouver']]);
+  assert.equal(byId.city.value, 'winnipeg');
+  byId.city.value = 'vancouver';
+  byId.city.fire('change');
+  assert.deepEqual(visits, [
+    ['replace', 'https://example.test/?city=winnipeg#rules'],
+    ['assign', 'https://example.test/?city=vancouver'],
+  ]);
+  assert.equal(JSON.parse(stored['leashline.city.v1']), 'vancouver');
+  const { fenced, search } = JSON.parse(stored['leashline.prefs.v1']);
+  assert.deepEqual([fenced, search], [true, '']);
+
+  // Back: the browser may restore this page, after more places were saved elsewhere.
+  assert.doesNotMatch(byId['place-list'].text, /★ Saved/);
+  stored['leashline.favs.v1'] = '["whyte-ridge", "park-hadden-park"]';
+  byId.search.value = '';
+  byId.search.fire('input');
+  windowListeners.pageshow({ persisted: true });
+  assert.match(byId['place-list'].text, /★ Saved/);
+  assert.equal(byId.city.value, 'winnipeg');
 });
 
 test('a failed load stays on screen when filters are used', async () => {
