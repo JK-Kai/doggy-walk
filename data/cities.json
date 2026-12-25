@@ -93,5 +93,55 @@
         "href": "https://opendata.vancouver.ca/pages/licence/"
       }
     ]
+  },
+  {
+    "id": "toronto",
+    "name": "Toronto",
+    "timezone": "America/Toronto",
+    "center": [-79.3832, 43.7000],
+    "bounds": [[-79.64, 43.57], [-79.11, 43.86]],
+    "copy": {
+      "title": "Leashline: Toronto off-leash dog parks map",
+      "description": "A map of 87 off-leash dog areas in Toronto, with the hours, fencing and size the City lists for each one.",
+      "heading": "Every off-leash area in Toronto",
+      "hero": "87 off-leash areas across the city, all on one map.",
+      "help": "Maintenance or other issues at an off-leash area? Call 311.",
+      "legal": "Dogs may be off-leash only in the City's designated areas. Small-dog areas are for dogs up to 20 lb and 12 inches at the shoulder.",
+      "rinks": "No seasonal rinks are listed for Toronto.",
+      "disclaimer": "Not an official City of Toronto site."
+    },
+    "reminder": "Leash on outside the posted boundary.",
+    "rules": [
+      "Off-leash only in designated areas. Elsewhere, the fine is up to $615.",
+      "Keep your dog within sight at all times. Off-leash doesn't mean unattended.",
+      "Commercial walkers with four to six dogs need a City permit.",
+      "No dogs on swimming beaches, except from November 1 to March 31. Service animals and dogs working for the City are exempt.",
+      "Stoop and scoop your dog's poop, and put it in the right bin.",
+      "Hours differ by area, and some change with the season. Check the posted hours before you go."
+    ],
+    "official_page": {
+      "text": "City of Toronto dogs off-leash areas page",
+      "href": "https://www.toronto.ca/community-people/animals-pets/pets-in-the-city/dog-off-leash-areas/"
+    },
+    "sources": [
+      {
+        "text": "City of Toronto dogs off-leash areas page and its map data, for hours, fencing, sizes and pin positions",
+        "href": "https://www.toronto.ca/community-people/animals-pets/pets-in-the-city/dog-off-leash-areas/"
+      },
+      {
+        "text": "City of Toronto open data, to check the list",
+        "href": "https://open.toronto.ca/dataset/off-leash-areas/"
+      },
+      { "text": "OpenStreetMap contributors, for streets and boundaries" },
+      { "text": "OpenFreeMap, for map tiles" }
+    ],
+    "attribution": [
+      { "text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright" },
+      { "text": "OpenFreeMap", "href": "https://openfreemap.org/" },
+      {
+        "text": "Contains information licensed under the Open Government Licence – Toronto.",
+        "href": "https://open.toronto.ca/open-data-licence/"
+      }
+    ]
   }
 ]
