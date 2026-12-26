@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The factory's gate for Leashline. It runs in a job's worktree; exit 0 only when the branch is
 # fit to review. Every check skips cleanly until the files it checks exist, so the gate grows
-# with the build phases in plan.md §10. Needs: bash, git, python3, node (18+).
+# with the build phases in plan.md §10. Needs: bash, git, python3, node (22.12+), and npm
+# once there is a package.json.
 set -uo pipefail
 
 fail=0
@@ -152,6 +153,12 @@ done < <(files '*.js' '*.mjs')
 echo "$n files checked"
 
 # ---------------------------------------------------------------------------
+if [ -f package.json ]; then
+  step "npm ci"
+  npm ci --no-audit --no-fund || bad "npm ci failed (is package-lock.json committed and current?)"
+fi
+
+# ---------------------------------------------------------------------------
 step "Unit tests (node --test)"
 tests=$(files '*.test.js' '*.test.mjs')
 if [ -n "$tests" ]; then
@@ -161,9 +168,20 @@ else
   echo "skip: no *.test.js or *.test.mjs files yet"
 fi
 
-if [ -f package.json ] && python3 -c 'import json,sys; sys.exit(0 if "test" in json.load(open("package.json")).get("scripts",{}) else 1)'; then
-  step "npm test"
-  npm test --silent || bad "npm test failed"
+page=index.html # what the attribution step reads: the built page, once there is a build
+has_script() { python3 -c 'import json,sys; sys.exit(0 if sys.argv[1] in json.load(open("package.json")).get("scripts",{}) else 1)' "$1"; }
+if [ -f package.json ]; then
+  if has_script test; then
+    step "npm test"
+    npm test --silent || bad "npm test failed"
+  fi
+  if has_script build; then
+    step "Site builds"
+    page=dist/index.html
+    rm -rf dist
+    npm run build --silent || bad "npm run build failed"
+    [ -f "$page" ] || bad "npm run build did not write $page"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -181,19 +199,19 @@ done < <(files '*.html' '*.js' '*.mjs' '*.css')
 
 # ---------------------------------------------------------------------------
 step "Required attribution and disclaimer (plan.md §6.6)"
-if [ -f index.html ]; then
-  grep -q 'OpenStreetMap' index.html || bad "index.html: OpenStreetMap attribution is missing"
-  grep -q 'OpenFreeMap' index.html || bad "index.html: OpenFreeMap attribution is missing"
-  grep -qi 'not an official city of winnipeg site' index.html || bad "index.html: the 'Not an official City of Winnipeg site' disclaimer is missing"
+if [ -f "$page" ]; then
+  grep -q 'OpenStreetMap' "$page" || bad "$page: OpenStreetMap attribution is missing"
+  grep -q 'OpenFreeMap' "$page" || bad "$page: OpenFreeMap attribution is missing"
+  grep -qi 'not an official city of winnipeg site' "$page" || bad "$page: the 'Not an official City of Winnipeg site' disclaimer is missing"
 else
-  echo "skip: no index.html yet"
+  echo "skip: no $page yet"
 fi
 
 # ---------------------------------------------------------------------------
 step "No secrets committed"
 while IFS= read -r f; do
   [ -n "$f" ] || continue
-  if grep -EIq -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{30,}|xox[abp]-[A-Za-z0-9-]{10,}' "$f"; then
+  if grep -EIq -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{30,}|xox[abp]-[A-Za-z0-9-]{10,}|sb_secret_[A-Za-z0-9_-]{10,}' "$f"; then
     bad "$f looks like it contains a secret"
   fi
 done < <(files)

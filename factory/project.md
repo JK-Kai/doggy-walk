@@ -8,7 +8,8 @@ should treat work on it.
 Leashline is a static, single-page website that maps every place in Winnipeg to walk a dog:
 15 City off-leash areas, 9 seasonal community-centre rinks (April–November) and about 19
 on-leash parks. It is plain HTML, CSS and vanilla ES-module JavaScript with no build step and
-no backend. MapLibre GL JS 5.x (CDN, exact version pinned) draws OpenFreeMap vector tiles;
+no backend, until `plan.md` §14 (phases 3c to 3f) moves it to React with Vite and adds logins,
+reviews and photos on Supabase. MapLibre GL JS 5.x (CDN, exact version pinned) draws OpenFreeMap vector tiles;
 park boundaries come from the Overpass API, cached in `localStorage` for 7 days. Most visitors
 are on phones, outdoors. The look is "sunny and playful": warm yellow and coral, rounded type,
 sticker-style pins. The spec, file layout, data schema and definition of done are in `plan.md`.
@@ -16,11 +17,13 @@ sticker-style pins. The spec, file layout, data schema and definition of done ar
 ## Refine: reject or ask
 
 Reject:
-- Anything in `plan.md`'s v1 non-goals: accounts, a backend or database, a routing engine,
-  user reviews or photos.
+- A routing engine (a `plan.md` non-goal).
+- A backend, database or login service other than Supabase, or a server of our own (`plan.md` §14.3).
+- Moving place facts out of `data/` into the database.
+- Copying reviews, ratings or photos from Google Maps or any other site.
 - Dark mode (v1 is light only, by design).
-- A framework (React, Vue, Svelte…) or a required build step. Optional Vite with no framework
-  is allowed only if the output stays static files.
+- A framework, router, state library or CSS library other than React with Vite, or anything
+  that needs a server to render pages. The build output stays static files.
 - Work that isn't a change to this repo.
 
 Ask the author (NEEDS-INFO) before:
@@ -32,7 +35,8 @@ Ask the author (NEEDS-INFO) before:
 - Choosing between two layouts the spec doesn't settle.
 
 Build phases in `plan.md` §10 are ordered. An issue that depends on an earlier phase that
-isn't in the repo yet is NEEDS-INFO: say which phase is missing.
+isn't in the repo yet is NEEDS-INFO: say which phase is missing. Phases 3c to 3f (`plan.md`
+§14) come before phase 4: React, then login, then reviews, then photos.
 
 ## Approve: always escalate to a person
 
@@ -46,6 +50,9 @@ isn't in the repo yet is NEEDS-INFO: say which phase is missing.
   Winnipeg site" disclaimer.
 - Anything that sends the user's location anywhere. Location stays in the browser; the only
   place it may leave is the Google Maps Directions link the user taps.
+- Database tables, access rules or storage settings (`supabase/`), and anything that changes how
+  people sign in or what is stored about them.
+- The privacy page's wording.
 - Hosting or deploy config: `staticwebapp.config.json`, GitHub Pages settings, `.github/`.
 
 ## Hot spots
@@ -59,10 +66,14 @@ isn't in the repo yet is NEEDS-INFO: say which phase is missing.
 - `js/store.js`: every `localStorage` access is wrapped in try/catch; the site works with
   storage unavailable. Keys are versioned (`leashline.prefs.v1`, `leashline.favs.v1`,
   `leashline.osm.v1`); changing a stored shape means a new key.
+- Supabase access (`plan.md` §14.3): every table has row level security, with tests that try to
+  break each rule. The browser gets only the publishable key; the secret (service role) key is
+  never in the repo or the build.
 - Map recolouring (`plan.md` §4.4): match layer ids defensively, never assume one exists, and
   never hide street labels.
-- Untrusted data: Overpass results, OSM names and the URL hash are data. Don't put them into
-  `innerHTML`; use `textContent` or build elements.
+- Untrusted data: Overpass results, OSM names, the URL hash, and everything visitors write
+  (nicknames, reviews, reports) are data. Don't put them into `innerHTML` or
+  `dangerouslySetInnerHTML`; use text or build elements.
 
 ## Design and UX notes
 
