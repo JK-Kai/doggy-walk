@@ -520,7 +520,7 @@ Visitors can sign in, rate and review a place, and add photos. Anyone can still 
 Each phase is one or more pull requests. Every merge to `main` goes live, so each one must leave the site fully working.
 
 - **3c. React.** Same site, new code. See §14.2.
-- **3d. Login.** Supabase, Google sign-in, a nickname, account deletion and a privacy page. The sign-in button stays hidden on the live site until 3e.
+- **3d. Login.** Supabase; sign-in with Google, Facebook and Apple; a nickname, account deletion and a privacy page. The sign-in button stays hidden on the live site until 3e.
 - **3e. Reviews.** Stars, text, averages on cards, a report button and hiding. Login and reviews go live together.
 - **3f. Photos.** Upload, resizing, the approval queue and a photo strip on each place.
 
@@ -559,7 +559,10 @@ Done when:
 - The database enforces these rules (row level security on every table), not the page. Automated tests try to break each one.
 
 ### 14.4 What visitors can do
-- **Sign in** with Google only. They pick a nickname first; the Google name and email are never shown.
+- **Sign in** with Google, Facebook or Apple. They pick a nickname first; the name and email from those accounts are never shown.
+  - A provider's button shows only once its credentials are set up, so one that is waiting for approval doesn't hold up the others.
+  - Ask Google and Facebook for the basic profile and email only. Facebook lets the public in only after the app is live, which needs a privacy page address and may need its App Review.
+  - Apple's web sign-in key must be renewed every 6 months, or Apple sign-in stops. Write the steps in the README and set a reminder.
 - **Review** a place once, with 1 to 5 stars and text. They can edit or delete it.
 - **Add up to 4 photos** to a review. The browser shrinks each to about 400 KB and re-saves it, which drops the hidden location. Photos show only after a moderator approves them.
 - **Report** a review or photo.
