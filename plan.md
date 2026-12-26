@@ -12,6 +12,8 @@ Leashline is a static, single-page website that maps every place in Winnipeg whe
 
 Winnipeg comes first. Vancouver and Toronto follow in phase 3b (§13), which overrides any Winnipeg-only wording elsewhere in this plan.
 
+The site then moves to React and gains logins, reviews and photos in phases 3c to 3f (§14), which overrides any "static", "no build step" or "no backend" wording elsewhere in this plan.
+
 The map has to be **street-accurate**: real streets, paths and park shapes from OpenStreetMap. It replaces an earlier prototype that only had a hand-drawn schematic map.
 
 The look should be **sunny and playful**: warm yellow and coral, chunky rounded type, sticker-style pins. It should feel like a dog park on a good day, not like a city government page.
@@ -21,15 +23,15 @@ The look should be **sunny and playful**: warm yellow and coral, chunky rounded 
 - Mostly used on a phone, often outdoors. Desktop is the second priority.
 
 ### Non-goals (v1)
-- No accounts, no backend and no database.
 - No routing engine. Directions hand off to Google Maps.
-- No user reviews or photos.
+- No accounts, reviews or photos until phases 3d to 3f (§14).
 
 ---
 
 ## 2. Stack and constraints
 
-- **Plain static site:** HTML, CSS and vanilla JS (ES modules). No build step is required. If you want type checking, Vite with no framework is fine, but the output must stay static files.
+- **Frontend:** plain HTML, CSS and vanilla JS (ES modules) with no build step, until phase 3c moves it to React with Vite (§14.2). The output stays static files either way.
+- **Backend:** none until phase 3d, then Supabase (§14.3).
 - **Map library:** [MapLibre GL JS](https://maplibre.org/) 5.x, loaded from a CDN (for example `https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js` plus its CSS). Pin an exact version.
 - **Basemap:** [OpenFreeMap](https://openfreemap.org/) vector tiles. They are free, need no API key, and include attribution. Use the style URL `https://tiles.openfreemap.org/styles/liberty`, then recolour some layers at runtime to match our palette (see §4.4).
   - Fallback: if the style fails to load within 8 s, switch to OSM raster tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, maxzoom 19) with the required "© OpenStreetMap contributors" attribution.
@@ -399,6 +401,7 @@ Opens in the sidebar on desktop and the sheet on mobile, and also as a compact M
 2. **Data, list and filters.** Write `data/winnipeg.json` with the seed data from §5.2, then add the cards, tabs, chips, search, sorting, open/closed chips and the detail panel. Everything works without the map.
 3. **Map.** Add MapLibre with OpenFreeMap liberty, the recolour pass (§4.4), sticker markers, select/fly sync between list and map, controls, the legend, and the raster fallback.
    **Phase 3b. Cities (next, before phase 4).** Make the site work for more than one city, then add Vancouver and Toronto. See §13. It comes before phases 4 to 6 so that distances, boundaries, deep links and SEO are built once, for every city.
+   **Phases 3c to 3f. React, then logins, reviews and photos (after Toronto, before phase 4).** See §14. The React move comes before phases 4 to 6 so that location, boundaries and deep links are not built twice.
 4. **Location.** Near me, Set my spot, distance sorting, and Directions links with origin.
 5. **OSM boundaries and snapping.** Write `osm.js`, the cache, the boundary layers, the `approx` flag, and the snapshot script.
 6. **Polish.** Bottom-sheet drag with snap points, deep links, Share, favourites, the reduced-motion pass, accessibility pass, SEO tags, OG image, favicon.
@@ -506,3 +509,60 @@ Take the wording from the city's page, and check it again before launch.
 - [ ] `?city=toronto` opens Toronto, and Back returns to the previous city.
 - [ ] Each city's source is credited as its licence asks, next to OpenStreetMap and OpenFreeMap.
 - [ ] No sideways scroll at 360px with the city picker.
+
+---
+
+## 14. Phases 3c to 3f: React, logins, reviews and photos
+
+Visitors can sign in, rate and review a place, and add photos. Anyone can still browse and read without an account. This starts after Toronto (§13) is merged.
+
+### 14.1 Order
+Each phase is one or more pull requests. Every merge to `main` goes live, so each one must leave the site fully working.
+
+- **3c. React.** Same site, new code. See §14.2.
+- **3d. Login.** Supabase, Google sign-in, a nickname, account deletion and a privacy page. The sign-in button stays hidden on the live site until 3e.
+- **3e. Reviews.** Stars, text, averages on cards, a report button and hiding. Login and reviews go live together.
+- **3f. Photos.** Upload, resizing, the approval queue and a photo strip on each place.
+
+### 14.2 Phase 3c: the React move
+- React with Vite, in plain JavaScript (`.jsx`). Exact versions in `package.json`, with `package-lock.json` committed. No other framework, router, state library or CSS library.
+- **Visitors see no difference:** same layout, copy, filters, map, keyboard behaviour, addresses (`?city=`) and saved places (same `localStorage` keys) in every city.
+- Code moves to `src/`: `src/main.jsx`, components in `src/components/`, and logic modules without React in `src/lib/`. `geo.js` and the filter logic move without behaviour changes. `css/style.css` keeps its rules and tokens.
+- `data/` stays where it is, so its checks and history carry on. The app imports the city list, and loads only the chosen city's file.
+- MapLibre comes from npm at the version `index.html` pins today, and loads after the list so the list never waits for it.
+- The static page title, description, attribution and disclaimer for Winnipeg stay in the built `index.html`.
+- Tests: logic keeps Node's runner (`tests/*.test.mjs`). Component tests use Vitest (`tests/*.test.jsx`), which must not pick up the `.mjs` files.
+- `npm run build` writes `dist/`, which is not committed. The site lives under `/doggy-walk/`, so Vite's `base` is `/doggy-walk/`.
+- **Publishing:** a GitHub Actions workflow builds and deploys to GitHub Pages on each push to `main`. GitHub Pages serves the repository's files directly today, and unbuilt React files would show a blank page. So the owner switches Pages' source to "GitHub Actions" just before merging this pull request.
+
+Done when:
+- [ ] Every existing test passes, or is replaced by one that checks the same behaviour.
+- [ ] Winnipeg, Vancouver and Toronto look and work as before at 360px and 1280px, compared with the live site.
+- [ ] The list shows before the map, and still works when the map fails.
+- [ ] Saved places and filters from before the move are still there after it.
+- [ ] The built site works when served under `/doggy-walk/`.
+
+### 14.3 Backend: Supabase
+- One Supabase project in Canada (Central) holds login, the Postgres database and photo storage. The browser talks to it directly; there is no server of our own.
+- **Place facts stay in `data/`.** The database holds only what visitors write, plus a `places` table of city and place ids so a review can't point at a place that doesn't exist.
+- If Supabase is down or paused, the map, list and filters still work. Reviews show a short message instead.
+- Table changes are migration files in `supabase/migrations/`.
+
+| Table | Holds | Who can read | Who can change |
+|---|---|---|---|
+| `profiles` | Nickname, moderator flag | Everyone sees nicknames only | The owner, except the moderator flag |
+| `places` | City and place id, copied from `data/` | Everyone | Only a release |
+| `reviews` | Stars, text, place, author, hidden flag | Everyone, unless hidden | The author; moderators can hide |
+| `photos` | File path, review, status | Everyone once approved; the author before that | The author adds or deletes; moderators approve |
+| `reports` | What was reported and why | Moderators | Any signed-in visitor can add one |
+
+- The database enforces these rules (row level security on every table), not the page. Automated tests try to break each one.
+
+### 14.4 What visitors can do
+- **Sign in** with Google only. They pick a nickname first; the Google name and email are never shown.
+- **Review** a place once, with 1 to 5 stars and text. They can edit or delete it.
+- **Add up to 4 photos** to a review. The browser shrinks each to about 400 KB and re-saves it, which drops the hidden location. Photos show only after a moderator approves them.
+- **Report** a review or photo.
+- **Delete their account**, which removes their reviews and photos.
+- Reviews come only from Leashline visitors. Never copy reviews, ratings or photos from Google Maps.
+- Each account has a daily posting limit.

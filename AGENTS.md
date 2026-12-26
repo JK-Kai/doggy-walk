@@ -1,14 +1,15 @@
 # Leashline: guide for agents
 
 Leashline is a static, single-page map of every place in Winnipeg to walk a dog: plain HTML,
-CSS and vanilla ES-module JavaScript, no build step, no backend. `plan.md` is the full spec
+CSS and vanilla ES-module JavaScript, no build step, no backend. `plan.md` §14 moves it to React
+with Vite, then adds logins, reviews and photos on Supabase. `plan.md` is the full spec
 (design, data schema, features, build phases, definition of done). Factory rules (what to
 reject, what needs a person, hot spots) are in `factory/project.md`.
 
 ## Set up a fresh checkout
 
-Nothing to install. You need `node` 18+ and `python3` for the checks. If a `package.json`
-appears later, run `npm ci` first.
+You need `node` 22.12+ and `python3` for the checks. If there is a `package.json`, run `npm ci`
+first; until then there is nothing to install.
 
 ## Run it
 
@@ -17,14 +18,15 @@ npx serve . -l tcp://127.0.0.1:5173
 ```
 
 Open http://127.0.0.1:5173. Bind only to 127.0.0.1. Stop the server when you finish.
-The map and park boundaries load from the internet (OpenFreeMap, Overpass); the page must
+Once the site is on React (there is a `package.json`), run `npm run dev -- --host 127.0.0.1`
+instead. The map and park boundaries load from the internet (OpenFreeMap, Overpass); the page must
 still work without them.
 
 ## Test
 
 - Unit tests use Node's built-in runner: put them next to the code or in `tests/` as
   `*.test.mjs`, importing the real modules (for example `js/geo.js`), and run
-  `node --test`. No test framework to install.
+  `node --test`. React component tests are `tests/*.test.jsx` and run with Vitest (`npm test`).
 - Test logic that can be wrong: open/closed times (in the city's time zone), distance and walk time,
   filters and search, OSM polygon stitching and snapping limits, city selection and data loading.
 
@@ -33,7 +35,7 @@ still work without them.
 `bash factory/checks.sh` is the gate. Run it before you finish. It checks that JSON parses,
 each city's `data/<id>.json` matches the schema, JavaScript parses, unit tests pass, CDN URLs are pinned
 to exact versions, attribution and the disclaimer are on the page, and no secrets are
-committed.
+committed. With a `package.json` it also installs, runs `npm test` and builds the site.
 
 ## Conventions
 
