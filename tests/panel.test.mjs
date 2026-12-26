@@ -41,10 +41,10 @@ globalThis.CSS = { escape: (s) => s };
 let phone = false;
 globalThis.matchMedia = () => ({ matches: phone });
 
-const { createList } = await import('../js/list.js');
+const { controlsFor, createList } = await import('../js/list.js');
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const { places } = JSON.parse(read('data/winnipeg.json'));
-const [winnipeg, vancouver] = JSON.parse(read('data/cities.json'));
+const [winnipeg, vancouver, toronto] = JSON.parse(read('data/cities.json'));
 const vancouverPlaces = JSON.parse(read('data/vancouver.json')).places;
 const place = (id) => places.find((p) => p.id === id);
 const filters = { tab: 'all', search: '' };
@@ -221,6 +221,24 @@ test('Vancouver shows its own copy and hides what it has no places for; Winnipeg
   assert.deepEqual(HIDEABLE.map((s) => home[s].hidden), [false, false, false]);
 });
 
+test('Toronto shows its own copy, and no rink or on-leash controls', async () => {
+  const { nodes, copyNodes, ruleNodes, fetched } = await loadPage('?city=toronto');
+  assert.deepEqual(fetched, ['data/cities.json', 'data/toronto.json']);
+  assert.equal(document.title, toronto.copy.title);
+  for (const node of copyNodes) assert.equal(node.text, toronto.copy[node.dataset.copy]);
+  assert.deepEqual(ruleNodes.map((n) => n.text), toronto.rules);
+  assert.match(nodes['#attribution'].text, /Open Government Licence – Toronto/);
+  assert.deepEqual(nodes['.stats'].children.map((n) => n.text), ['87 off-leash areas']);
+  assert.equal(byId['place-list'].children.length, 87);
+  const [tabs, , rinks] = HIDEABLE.map((s) => nodes[s].hidden);
+  assert.deepEqual([tabs, rinks], [true, true]);
+});
+
+test('"Big runs" is offered only when a place is 4 ha or more', () => {
+  assert.equal(controlsFor([{ type: 'off', hectares: 3.99 }, { type: 'off' }]).big, false);
+  assert.equal(controlsFor([{ type: 'off', hectares: 3.99 }, { type: 'off', hectares: 4 }]).big, true);
+});
+
 test('saved filters that Vancouver hides do not empty its list, and are kept for Winnipeg', async () => {
   const saved = { tab: 'on', rinks: false, big: true };
   const { stored } = await loadPage('?city=vancouver', { 'leashline.prefs.v1': JSON.stringify(saved) });
@@ -235,7 +253,7 @@ test('changing city names the old one in history, opens the new one, and clears 
   const prefs = { fenced: true, search: 'kil' };
   const { stored, visits, windowListeners } = await loadPage('', { 'leashline.prefs.v1': JSON.stringify(prefs) });
   assert.deepEqual(byId.city.children.map((o) => [o.value, o.text]),
-    [['winnipeg', 'Winnipeg'], ['vancouver', 'Vancouver']]);
+    [['winnipeg', 'Winnipeg'], ['vancouver', 'Vancouver'], ['toronto', 'Toronto']]);
   assert.equal(byId.city.value, 'winnipeg');
   byId.city.value = 'vancouver';
   byId.city.fire('change');

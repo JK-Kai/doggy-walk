@@ -6,11 +6,13 @@ export const DEFAULT_FILTERS = {
   saved: false, search: '',
 };
 
+const isBig = (place) => place.hectares >= 4;
+
 /** Which of the type and size filters a city's places can use. The page hides the others. */
 export function controlsFor(places) {
   const has = (type) => places.some((p) => p.type === type);
   return {
-    tab: has('on') && (has('off') || has('rink')), rinks: has('rink'), big: places.some((p) => p.hectares),
+    tab: has('on') && (has('off') || has('rink')), rinks: has('rink'), big: places.some(isBig),
   };
 }
 
@@ -60,7 +62,7 @@ export function filterPlaces(places, filters, savedIds, city, now = new Date()) 
     if (filters.tab === 'on' && p.type !== 'on') return false;
     if (!filters.rinks && p.type === 'rink') return false;
     if (filters.fenced && p.fenced !== true) return false;
-    if (filters.big && !(p.hectares >= 4)) return false;
+    if (filters.big && !isBig(p)) return false;
     if (filters.smallDog && !p.small_dog_area) return false;
     if (filters.openNow && !openStatus(p, city, now)?.open) return false;
     if (filters.saved && !savedIds.has(p.id)) return false;
